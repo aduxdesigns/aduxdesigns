@@ -420,11 +420,17 @@
       if (PHONE_STYLE === "parens") return (a.length === 3 && b ? "(" + a + ") " + b : (a ? "(" + a : "")) + (c ? "-" + c : "");
       return a + (b ? "." + b : "") + (c ? "." + c : "");
     }
-    // the comma is the standard "pause" before the extension
+    /* Extension dialing: the tel: link is  main number + pause(s) + extension.
+       "," = a ~2 second pause on iOS and Android dialers. Two commas give the main line time to answer
+       before the extension digits are sent. Use "," for a shorter wait, ",,," if the phone system
+       (IVR) is slow, or ";" on iPhone to make it wait for a tap ("Dial 104?"). The visible text still
+       reads "x104"; only the link carries the pause. */
+    var EXT_PAUSE = ",,";
     function telHref(phone, ext) {
       var main = digitsOf(phone);
       if (main.length === 10) main = "1" + main;
-      return "tel:+" + main; // main number only: a comma/pause breaks the link in some apps (Outlook, Teams, Gmail web)
+      var e = digitsOf(ext);
+      return "tel:+" + main + (e ? EXT_PAUSE + e : "");
     }
 
     function gap(h, span) {
