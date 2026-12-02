@@ -37,8 +37,8 @@
     .app { display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); gap: 24px; max-width: 1180px; margin: 0 auto; padding: 32px 24px; align-items: start; }
     .col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: border-color .25s, box-shadow .25s; }
-    .sigwrap { border: 1px solid transparent; transition: border-color .25s, box-shadow .25s; }
-    .sigwrap.flash { border-color: var(--accent); }
+    .sigwrap { border: 1px solid transparent; transition: border-color .25s, box-shadow .25s, background-color .25s; }
+    .sigwrap.flash { border-color: var(--accent); background-color: #F7FCF9; }  /* very light green */
     .pad { padding: 24px; }
     h1 { font-family: var(--font-heading); font-weight: 500; font-size: 17px; margin: 0 0 4px; color: var(--text); }
     .sub { font-size: 12px; color: var(--muted); margin: 0 0 20px; }
@@ -213,6 +213,24 @@
             <div class="sig2"></div>
           </div>
         </div>
+        <div class="card" id="card3">
+          <div class="head">
+            <div><b>Signature 3</b><span>Plain numbers (not tappable). Divider line auto-fits.</span></div><button type="button"
+              class="copybtn" id="copy3">Copy signature</button>
+          </div>
+          <div class="sigwrap" id="wrap3">
+            <div class="sig3"></div>
+          </div>
+        </div>
+        <div class="card" id="card4">
+          <div class="head">
+            <div><b>Signature 4: Tap to call</b><span>Numbers and icons open the dialer. Divider line auto-fits.</span></div><button type="button"
+              class="copybtn" id="copy4">Copy signature</button>
+          </div>
+          <div class="sigwrap" id="wrap4">
+            <div class="sig4"></div>
+          </div>
+        </div>
     </div>
   </div>
   <div id="toast" class="toast" role="status"></div>
@@ -359,6 +377,30 @@
     var LINE_W = 265;
     function lineWidthFor() {return LINE_W;}
 
+    /* ---- Signatures 3 and 4: line and dot are TWO images side by side ----
+       The line PNGs are 500px wide gradients, 2px high (Signature 3) and 1px high (Signature 4). Only their WIDTH changes:
+       it is set to the width of the longer of the name and the title, minus the dot, so the dot ends level with the text.
+       The height stays 1px / 2px, so the gradient never stretches. The dot is always 8 x 8 px. Both sit in one table row,
+       vertically centred, so the line runs through the middle of the dot. */
+    var SPLIT_LINES = {plain: {src: "divider_line_2px.png", h: 2}, tap: {src: "divider_line_1px.png", h: 1}};
+    var DOT = {src: "divider_dot.png", w: 8, h: 8};
+    var LINE_EXTEND = 12;        // extra line length so the dot ends past the right edge of the name and title
+    var LINE_RIGHT_SPACE = 10;   // empty space to the right of the dot (a spacer cell, so Outlook cannot strip it)
+    function splitLineW(d) {
+      var text = Math.max(textW(d.name || "", 12 + FS), textW(d.titleFull || "", 11 + FS));
+      return Math.max(30, text - DOT.w + LINE_EXTEND);
+    }
+    function splitLineHtml(w, tap) {
+      var im = tap ? SPLIT_LINES.tap : SPLIT_LINES.plain, total = w + DOT.w + LINE_RIGHT_SPACE;
+      var line = '<img src="' + BASE + im.src + '" width="' + w + '" height="' + im.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + w + 'px;height:' + im.h + 'px;">';
+      var dot = '<img src="' + BASE + DOT.src + '" width="' + DOT.w + '" height="' + DOT.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + DOT.w + 'px;height:' + DOT.h + 'px;">';
+      return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="' + total + '" style="border-collapse:collapse;width:' + total + 'px;"><tr>' +
+        '<td valign="middle" width="' + w + '" height="' + DOT.h + '" style="width:' + w + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(line) + '</td>' +
+        '<td valign="middle" width="' + DOT.w + '" height="' + DOT.h + '" style="width:' + DOT.w + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(dot) + '</td>' +
+        '<td width="' + LINE_RIGHT_SPACE + '" height="' + DOT.h + '" style="width:' + LINE_RIGHT_SPACE + 'px;min-width:' + LINE_RIGHT_SPACE + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">&nbsp;</td>' +
+        '</tr></table>';
+    }
+
     /* ---- name (Arial regular, hard coded) and title ---- */
     function nameCell(d, lh) {
       return '<td valign="top" class="hr-t" height="' + (lh + FS) + '" style="font-family:' + HFONT + ';font-size:' + (12 + FS) + 'px;font-weight:normal;line-height:' + (lh + FS) + 'px;mso-line-height-rule:exactly;color:' + COLOR + ';padding:0;white-space:nowrap;">' + PZ(lh + FS, '<font face="' + HFONT + '" color="' + COLOR + '">' + esc(d.name) + '</font>') + '</td>';
@@ -397,16 +439,16 @@
     /* ---- signature (compact: logo left, name / title / line stacked on the right) ----
        Everything is top-aligned with explicit padding instead of valign="bottom", and no outer
        table width is forced, so Gmail iOS cannot squeeze the gap or shift the stack. */
-    function build(d, tap) {
+    function build(d, tap, split) {
       TAP = !!tap;
-      var lineW = lineWidthFor(d), LH_IMG = (tap ? LINE_IMGS.tap : LINE_IMGS.plain).h;
+      var lineW = split ? splitLineW(d) : lineWidthFor(d), LH_IMG = split ? DOT.h : (tap ? LINE_IMGS.tap : LINE_IMGS.plain).h;
       var NH = 15 + FS, TH = 13 + FS, G1 = 2, G2 = 5;
       var stack = NH + G1 + TH + G2 + LH_IMG;            // height of the right-hand stack
       var logoTop = Math.max(0, stack - 40 - (LH_IMG / 2 - 1)); // logo base sits at the line
       var right = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">' +
         '<tr>' + nameCell(d, 15) + '</tr>' + gap(G1, 1) +
         '<tr>' + titleCell(d, 13) + '</tr>' + gap(G2, 1) +
-        '<tr><td valign="top" style="padding:0;font-size:0;line-height:0;">' + lineHtml(lineW, tap) + '</td></tr></table>';
+        '<tr><td valign="top" align="left" style="padding:0;font-size:0;line-height:0;">' + (split ? splitLineHtml(lineW, tap) : lineHtml(lineW, tap)) + '</td></tr></table>';
       var rows = '<tr><td valign="top" width="40" style="width:40px;padding:' + logoTop + 'px 0 0 0;"><p style="margin:0;padding:0;font-size:0;line-height:0;"><img src="' + BASE + 'logo.png" width="40" height="40" alt="HealthRev Works" border="0" style="display:block;border:0;outline:none;width:40px;height:40px;"></p></td>' +
         SPACER10 +
         '<td valign="top" style="padding:0;">' + right + '</td></tr>' +
@@ -415,7 +457,7 @@
     }
 
     /* ---- preview ---- */
-    var current = {}, sigHtml = "", sigHtml2 = "";
+    var current = {}, sigHtml = "", sigHtml2 = "", sigHtml3 = "", sigHtml4 = "";
     function readData() {
       var d = {};
       ids.forEach(function (i) {d[i] = el[i].value.trim();});
@@ -426,9 +468,12 @@
     function render() {
       current = readData();
       sigHtml = build(current, false); sigHtml2 = build(current, true);
+      sigHtml3 = build(current, false, true); sigHtml4 = build(current, true, true);
       saveDetails();
       document.querySelector(".sig").innerHTML = sigHtml.split(DARK_CSS).join("");
       document.querySelector(".sig2").innerHTML = sigHtml2.split(DARK_CSS).join("");
+      document.querySelector(".sig3").innerHTML = sigHtml3.split(DARK_CSS).join("");
+      document.querySelector(".sig4").innerHTML = sigHtml4.split(DARK_CSS).join("");
     }
     /* ---- remember what the user typed (this browser only) ---- */
     var STORE_KEY = "hrw-signature-details";
@@ -545,6 +590,8 @@
     });}
     wireCopy(document.getElementById("copy1"), function () {return sigHtml;}, document.getElementById("wrap1"));
     wireCopy(document.getElementById("copy2"), function () {return sigHtml2;}, document.getElementById("wrap2"));
+    wireCopy(document.getElementById("copy3"), function () {return sigHtml3;}, document.getElementById("wrap3"));
+    wireCopy(document.getElementById("copy4"), function () {return sigHtml4;}, document.getElementById("wrap4"));
     /* ---- Reset button: clears the whole form (phone returns to the main number) ---- */
     document.getElementById("resetForm").addEventListener("click", function () {
       ids.forEach(function (i) {el[i].value = "";});
