@@ -233,8 +233,8 @@
     function esc(s) {return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");}
     var ctx = document.createElement("canvas").getContext("2d");
     var FS = 2; // signature font size bump in px
-    var FONT = "Inter, Arial, Helvetica, sans-serif";      // body
-    var HFONT = "Poppins Medium, Poppins, Arial, Helvetica, sans-serif";   // headings (name)
+    var FONT = "Arial, Helvetica, sans-serif";      // body: installed on Windows, Mac, iOS and Android, so it looks the same everywhere
+    var HFONT = FONT;   // name: same system font, regular weight
     function textW(s, px, bold) {ctx.font = (bold ? "bold " : "") + px + "px " + FONT; return Math.ceil(ctx.measureText(s).width) + 3;}
 
     /* ---- phone formatting ---- */
@@ -359,9 +359,9 @@
     var LINE_W = 265;
     function lineWidthFor() {return LINE_W;}
 
-    /* ---- name (Poppins Medium 500, hard coded) and title ---- */
+    /* ---- name (Arial regular, hard coded) and title ---- */
     function nameCell(d, lh) {
-      return '<td valign="top" class="hr-t" height="' + (lh + FS) + '" style="font-family:' + HFONT + ';font-size:' + (12 + FS) + 'px;font-weight:500;line-height:' + (lh + FS) + 'px;mso-line-height-rule:exactly;color:' + COLOR + ';padding:0;white-space:nowrap;">' + PZ(lh + FS, '<font face="' + HFONT + '" color="' + COLOR + '"><span style="font-weight:500;">' + esc(d.name) + '</span></font>') + '</td>';
+      return '<td valign="top" class="hr-t" height="' + (lh + FS) + '" style="font-family:' + HFONT + ';font-size:' + (12 + FS) + 'px;font-weight:normal;line-height:' + (lh + FS) + 'px;mso-line-height-rule:exactly;color:' + COLOR + ';padding:0;white-space:nowrap;">' + PZ(lh + FS, '<font face="' + HFONT + '" color="' + COLOR + '">' + esc(d.name) + '</font>') + '</td>';
     }
     function titleCell(d, lh) {
       return '<td valign="top" class="hr-sub" height="' + (lh + FS) + '" style="font-family:' + FONT + ';font-size:' + (11 + FS) + 'px;line-height:' + (lh + FS) + 'px;mso-line-height-rule:exactly;color:#8C8B8D;padding:0;white-space:nowrap;">' + PZ(lh + FS, '<font face="' + FONT + '" color="#8C8B8D">' + esc(d.titleFull) + '</font>') + '</td>';
