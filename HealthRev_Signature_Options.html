@@ -524,6 +524,8 @@
       return first;
     }
     FIELD_ORDER.forEach(function (k) {el[k].addEventListener("input", function () {setError(k, "");});});
+    /* Mobile: while typing, show the message until 10 digits are entered; at 10 digits (or when emptied) it clears */
+    el.mobile.addEventListener("input", function () {setError("mobile", fieldError("mobile"));});
     function wireCopy(copyBtn, getHtml, card) {copyBtn.addEventListener("click", function () {
       var first = validateAll();
       if (first) {
