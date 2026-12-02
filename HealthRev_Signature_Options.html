@@ -21,7 +21,7 @@
       --text-body: #334155;
       --muted: #4A5F85;
       --accent: #68C184;         /* copied-card border */
-      --error: #DC2626;  --error-bg: #FEF2F2;  --error-border: #FECACA;  --error-text: #991B1B;
+      --error: #DC2626;  --error-bg: #FEF2F2;  --error-border: #FECACA;  --error-text: #B91C1C;
       --success-bg: #F0F9F3;  --success-border: #68C184;  --success-text: #1F3A28;  --success-icon: #68C184;
       --copied-bg: #E1F3E6;  --copied-border: #68C184;  --copied-text: #1F3A28;
       --btn-border: #1D3766;  --btn-hover-bg: #1D3766;
@@ -43,8 +43,8 @@
     h1 { font-family: var(--font-heading); font-weight: 500; font-size: 17px; margin: 0 0 4px; color: var(--text); }
     .sub { font-size: 12px; color: var(--muted); margin: 0 0 20px; }
     label { display: block; font-size: 12px; font-weight: 500; color: var(--text); margin: 0 0 6px; }
-    input { width: 100%; padding: 11px 14px; border: 1px solid #D2D7E0; border-radius: 6px; font: 14px var(--font-ui); color: var(--text); background: var(--surface); }
-    input:focus { outline: 1px solid var(--text); outline-offset: 1px; }
+    input { width: 100%; padding: 11px 14px; border: 1px solid rgba(232, 235, 240, 0.5); border-radius: 6px; font: 14px var(--font-ui); color: var(--text); background: var(--surface); }
+    input:focus { outline: 2px solid var(--text); outline-offset: 1px; }
     input.invalid { border-color: var(--error); background: var(--error-bg); }
     input.invalid:focus { outline-color: var(--error); }
     .fld { margin-bottom: 16px; }
@@ -250,12 +250,15 @@
        before the extension digits are sent. Use "," for a shorter wait, ",,," if the phone system
        (IVR) is slow, or ";" on iPhone to make it wait for a tap ("Dial 104?"). The visible text still
        reads "x104"; only the link carries the pause. */
-    var EXT_PAUSE = ",,";
+    var EXT_PAUSE = ",,";   // the pause is applied inside call.html (keep the same value there)
+    var CALL_PAGE = BASE + "call.html";
     function telHref(phone, ext) {
       var main = digitsOf(phone);
       if (main.length === 10) main = "1" + main;
       var e = digitsOf(ext);
-      return "tel:+" + main + (e ? EXT_PAUSE + e : "");
+      // Outlook strips tel: links when a signature is pasted, so the link is a normal https link to call.html
+      // (uploaded next to the logo). On a phone that page opens the dialer; the extension pause is added there.
+      return CALL_PAGE + "?n=" + main + (e ? "&amp;x=" + e : "");
     }
 
     function gap(h, span) {
@@ -374,7 +377,7 @@
        does the same for iPhone Mail's auto-detected numbers. */
     var GMAIL_CSS = '<style type="text/css">' +
       'u + #body a{color:inherit !important;font-size:inherit !important;font-family:inherit !important;font-weight:inherit !important;line-height:inherit !important;}' +
-      'u + #body a[href^="tel"]{text-decoration:none !important;}' +
+      'u + #body a[href^="tel"],u + #body a[href*="call.html"]{text-decoration:none !important;}' +
       'ii a[href]{color:inherit !important;font-size:inherit !important;font-family:inherit !important;font-weight:inherit !important;line-height:inherit !important;}' +
       'a[x-apple-data-detectors]{color:inherit !important;text-decoration:none !important;font-size:inherit !important;font-family:inherit !important;font-weight:inherit !important;line-height:inherit !important;}' +
       '</style>';
