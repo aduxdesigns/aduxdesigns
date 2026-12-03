@@ -343,15 +343,26 @@
        name and the title, minus the dot, so the dot ends level with the text. The height stays 1px, so the gradient never
        stretches. The dot is always 8 x 8 px. Both sit in one table row, vertically centred, so the line runs through the
        middle of the dot. */
-    var SPLIT_LINE = {src: "divider_line_1px.png", h: 1};
-    var DOT = {src: "divider_dot.png", w: 8, h: 8};
+    /* The divider is now drawn from SVG code (no image files). The line is stretched to any width; the dot is 7 x 7.
+       In the preview they are inline SVG. When Copy signature is clicked both are turned into ONE png, because Outlook
+       cannot show SVG. */
+    var SPLIT_LINE = {h: 1};
+    var DOT = {w: 7, h: 7};
+    function lineSvg(w) {
+      return '<svg width="' + w + '" height="1" viewBox="0 0 180 1" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:' + w + 'px;height:1px;">' +
+        '<path d="M0 1V0L180 0V1L0 1Z" fill="url(#hrLineGrad)"/><defs><linearGradient id="hrLineGrad" x1="0" y1="-0.5" x2="180" y2="-0.5" gradientUnits="userSpaceOnUse">' +
+        '<stop stop-color="#68C184"/><stop offset="0.208354" stop-color="#4EC0B0"/><stop offset="0.407358" stop-color="#2BBFCC"/>' +
+        '<stop offset="0.604735" stop-color="#00BBDA"/><stop offset="0.803197" stop-color="#55A9DD"/><stop offset="1" stop-color="#42A0D9"/>' +
+        '</linearGradient></defs></svg>';
+    }
+    var DOT_SVG = '<svg width="7" height="7" viewBox="0 0 7 7" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:7px;height:7px;"><circle cx="3.5" cy="3.5" r="3.5" fill="#45A2DA"/></svg>';
     var LINE_EXTEND = 20;        // extra line length so the dot ends past the right edge of the name and title
     var LINE_RIGHT_SPACE = 10;   // empty space to the right of the dot (a spacer cell, so Outlook cannot strip it)
     function splitLineW(d) {
       return Math.max(30, textWidthOf(d) - DOT.w + LINE_EXTEND);
     }
     function splitLineHtml(w, merged) {
-      var im = SPLIT_LINE, total = w + DOT.w + LINE_RIGHT_SPACE;
+      var total = w + DOT.w + LINE_RIGHT_SPACE;
       if (merged) {   // copy time: line and dot are ONE png (data uri), same size as the two parts side by side
         var mw = w + DOT.w, one = '<img src="' + merged + '" width="' + mw + '" height="' + DOT.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + mw + 'px;height:' + DOT.h + 'px;">';
         return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="' + total + '" style="border-collapse:collapse;width:' + total + 'px;"><tr>' +
@@ -359,8 +370,7 @@
           '<td width="' + LINE_RIGHT_SPACE + '" height="' + DOT.h + '" style="width:' + LINE_RIGHT_SPACE + 'px;min-width:' + LINE_RIGHT_SPACE + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">&nbsp;</td>' +
           '</tr></table>';
       }
-      var line = '<img src="' + BASE + im.src + '" width="' + w + '" height="' + im.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + w + 'px;height:' + im.h + 'px;">';
-      var dot = '<img src="' + BASE + DOT.src + '" width="' + DOT.w + '" height="' + DOT.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + DOT.w + 'px;height:' + DOT.h + 'px;">';
+      var line = lineSvg(w), dot = DOT_SVG;
       return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="' + total + '" style="border-collapse:collapse;width:' + total + 'px;"><tr>' +
         '<td valign="middle" width="' + w + '" height="' + DOT.h + '" style="width:' + w + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(line) + '</td>' +
         '<td valign="middle" width="' + DOT.w + '" height="' + DOT.h + '" style="width:' + DOT.w + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(dot) + '</td>' +
@@ -416,10 +426,22 @@
         '<tr>' + nameCell(d, 16) + '</tr>' + gap(G1, 1) +
         '<tr>' + titleCell(d, 15) + '</tr>' + gap(G2, 1) +
         '<tr><td valign="top" align="left" style="padding:0;font-size:0;line-height:0;">' + splitLineHtml(lineW, merged) + '</td></tr></table>';
-      var rows = '<tr><td valign="top" width="40" style="width:40px;padding:' + logoTop + 'px 0 0 0;"><p style="margin:0;padding:0;font-size:0;line-height:0;"><img src="' + BASE + 'logo.png" width="40" height="40" alt="HealthRev Works" border="0" style="display:block;border:0;outline:none;width:40px;height:40px;"></p></td>' +
+      /* ALIGNMENT FIX: every row lives in ONE outer table with three shared columns
+         (40px logo/icon | 10px spacer | text), so the phone/web rows cannot drift away from the
+         logo + name block in Outlook mobile. The logo is offset with a spacer ROW instead of cell
+         padding (padding gets stripped), and a zero-height row pins the column widths. */
+      var logoImg = '<img src="' + BASE + 'logo.png" width="40" height="40" alt="HealthRev Works" border="0" style="display:block;border:0;outline:none;width:40px;min-width:40px;max-width:40px;height:40px;">';
+      var logoCell = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="40" style="border-collapse:collapse;width:40px;">' +
+        (logoTop > 0 ? gap(logoTop, 1) : '') +
+        '<tr><td valign="top" width="40" height="40" style="width:40px;height:40px;padding:0;font-size:0;line-height:0;">' + PIMG(logoImg) + '</td></tr></table>';
+      var colW = '<tr><td width="40" height="0" style="width:40px;min-width:40px;padding:0;font-size:0;line-height:0;height:0;"></td>' +
+        '<td width="10" height="0" style="width:10px;min-width:10px;padding:0;font-size:0;line-height:0;height:0;"></td>' +
+        '<td height="0" style="padding:0;font-size:0;line-height:0;height:0;"></td></tr>';
+      var rows = colW +
+        '<tr><td valign="top" align="left" width="40" style="width:40px;padding:0;">' + logoCell + '</td>' +
         SPACER10 +
-        '<td valign="top" style="padding:0;">' + right + '</td></tr>' +
-        gap(5) + '<tr><td colspan="3" style="padding:0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0">' + rowsHtml(d, 4) + '</table></td></tr>';
+        '<td valign="top" align="left" style="padding:0;">' + right + '</td></tr>' +
+        gap(5) + rowsHtml(d, 4);
       return GMAIL_CSS + DARK_CSS + '<u></u><table id="body" role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;background:transparent;font-family:' + FONT + ';font-size:11px;color:#231F20;-webkit-text-size-adjust:100%;text-size-adjust:100%;">' + rows + '</table>';
     }
 
@@ -427,17 +449,17 @@
        The preview shows the line and the dot as two images. When Copy signature is clicked, both are drawn onto one canvas
        (at 4x, so it stays sharp) and the signature is copied with that single png in place of the two parts. */
     var MERGE_SCALE = 4;
-    function loadImg(name) {
+    function loadSvg(svg) {
       return new Promise(function (res, rej) {
-        var im = new Image(); im.crossOrigin = "anonymous";
-        im.onload = function () {res(im);}; im.onerror = function () {rej(new Error("image " + name));};
-        im.src = BASE + name;
+        var im = new Image();
+        im.onload = function () {res(im);}; im.onerror = function () {rej(new Error("svg"));};
+        im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
       });
     }
     var mergedCache = {};
     function mergedDivider(lineW) {
       if (mergedCache[lineW]) return mergedCache[lineW];
-      var p = Promise.all([loadImg(SPLIT_LINE.src), loadImg(DOT.src)]).then(function (r) {
+      var p = Promise.all([loadSvg(lineSvg(lineW)), loadSvg(DOT_SVG)]).then(function (r) {
         var S = MERGE_SCALE, W = lineW + DOT.w, H = DOT.h, cv = document.createElement("canvas");
         cv.width = W * S; cv.height = H * S;
         var g = cv.getContext("2d"); g.scale(S, S);
@@ -572,8 +594,9 @@
         showToast("Please fill in the required fields to copy.", true, 4000);
         return;
       }
-      mergedDivider(splitLineW(current)).then(function (url) {return build(current, true, url);}, function () {return build(current, true);})
+      mergedDivider(splitLineW(current)).then(function (url) {return build(current, true, url);}, function () {return null;})
         .then(function (html) {
+          if (!html) {showToast("Could not create the divider image. Please try again.", true, 4000); return;}
           copyHtml(LEAD_BREAK + html, "\n" + plainText(current), function (ok) {
             if (!ok) {showToast("Copy failed. Select the preview and press Ctrl+C.", true, 4000); return;}
             showToast("Copied! Paste into Outlook Signatures.", false, 2500);
