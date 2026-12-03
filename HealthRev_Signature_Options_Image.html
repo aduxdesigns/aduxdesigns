@@ -207,10 +207,18 @@
     <div class="col a-sigs">
       <div class="card" id="card4">
         <div class="head">
-          <div><b>Your signature</b><span>Click Copy signature, then paste it into Outlook.</span></div><button type="button" class="copybtn" id="copy4" data-label="Copy signature">Copy signature</button>
+          <div><b>Your signature (tap to call)</b><span>Phone numbers are tap-to-call links. Copy, then paste into Outlook.</span></div><button type="button" class="copybtn" id="copy4" data-label="Copy signature">Copy signature</button>
         </div>
         <div class="sigwrap" id="wrap4">
           <div class="sig4"></div>
+        </div>
+      </div>
+      <div class="card" id="card5">
+        <div class="head">
+          <div><b>Your signature (no tap to call)</b><span>Phone numbers are plain text, not tappable. Copy, then paste into Outlook.</span></div><button type="button" class="copybtn" id="copy5" data-label="Copy signature">Copy signature</button>
+        </div>
+        <div class="sigwrap" id="wrap5">
+          <div class="sig5"></div>
         </div>
       </div>
     </div>
@@ -347,7 +355,7 @@
        In the preview they are inline SVG. When Copy signature is clicked both are turned into ONE png, because Outlook
        cannot show SVG. */
     var SPLIT_LINE = {h: 1};
-    var DOT = {w: 7, h: 7};
+    var DOT = {w: 6, h: 6};
     function lineSvg(w) {
       return '<svg width="' + w + '" height="1" viewBox="0 0 180 1" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:' + w + 'px;height:1px;">' +
         '<path d="M0 1V0L180 0V1L0 1Z" fill="url(#hrLineGrad)"/><defs><linearGradient id="hrLineGrad" x1="0" y1="-0.5" x2="180" y2="-0.5" gradientUnits="userSpaceOnUse">' +
@@ -355,8 +363,8 @@
         '<stop offset="0.604735" stop-color="#00BBDA"/><stop offset="0.803197" stop-color="#55A9DD"/><stop offset="1" stop-color="#42A0D9"/>' +
         '</linearGradient></defs></svg>';
     }
-    var DOT_SVG = '<svg width="7" height="7" viewBox="0 0 7 7" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:7px;height:7px;"><circle cx="3.5" cy="3.5" r="3.5" fill="#45A2DA"/></svg>';
-    var LINE_EXTEND = 20;        // extra line length so the dot ends past the right edge of the name and title
+    var DOT_SVG = '<svg width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:6px;height:6px;"><circle cx="3" cy="3" r="3" fill="#45A2DA"/></svg>';
+    var LINE_EXTEND = 40;        // extra line length so the dot ends past the right edge of the name and title
     var LINE_RIGHT_SPACE = 10;   // empty space to the right of the dot (a spacer cell, so Outlook cannot strip it)
     function splitLineW(d) {
       return Math.max(30, textWidthOf(d) - DOT.w + LINE_EXTEND);
@@ -473,7 +481,7 @@
     }
 
     /* ---- preview ---- */
-    var current = {}, sigHtml4 = "";
+    var current = {}, sigHtml4 = "", sigHtml5 = "";
     function readData() {
       var d = {};
       ids.forEach(function (i) {d[i] = el[i].value.trim();});
@@ -484,9 +492,11 @@
     function render() {
       current = readData();
       sigHtml4 = build(current, true);
+      sigHtml5 = build(current, false);
       mergedDivider(splitLineW(current)).catch(function () { });   // get the merged png ready before Copy is clicked
       saveDetails();
       document.querySelector(".sig4").innerHTML = sigHtml4.split(DARK_CSS).join("");
+      document.querySelector(".sig5").innerHTML = sigHtml5.split(DARK_CSS).join("");
     }
     /* ---- remember what the user typed (this browser only) ---- */
     var STORE_KEY = "hrw-signature-details";
@@ -584,8 +594,9 @@
     }
     FIELD_ORDER.forEach(function (k) {el[k].addEventListener("input", function () {setError(k, "");});});
     /* Mobile is only validated when Copy is clicked (validateAll), never while typing. */
-    document.getElementById("copy4").addEventListener("click", function () {
-      var copyBtn = this, card = document.getElementById("wrap4");
+    function bindCopy(btnId, wrapId, tap) {
+    document.getElementById(btnId).addEventListener("click", function () {
+      var copyBtn = this, card = document.getElementById(wrapId);
       var first = validateAll();
       if (first) {
         clearCopied();
@@ -594,7 +605,7 @@
         showToast("Please fill in the required fields to copy.", true, 4000);
         return;
       }
-      mergedDivider(splitLineW(current)).then(function (url) {return build(current, true, url);}, function () {return null;})
+      mergedDivider(splitLineW(current)).then(function (url) {return build(current, tap, url);}, function () {return null;})
         .then(function (html) {
           if (!html) {showToast("Could not create the divider image. Please try again.", true, 4000); return;}
           copyHtml(LEAD_BREAK + html, "\n" + plainText(current), function (ok) {
@@ -606,6 +617,9 @@
           });
         });
     });
+    }
+    bindCopy("copy4", "wrap4", true);
+    bindCopy("copy5", "wrap5", false);
     var howtoBtn = document.getElementById("howtoToggle"), howtoBody = document.getElementById("howtoBody");
     howtoBtn.addEventListener("click", function () {
       var open = howtoBtn.getAttribute("aria-expanded") === "true";
