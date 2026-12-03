@@ -63,10 +63,10 @@
     .howto li { margin-bottom: 8px; }
     .kbd { font: 11px Consolas, monospace; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
     .howto .note { margin-top: 14px; padding: 12px 14px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .howto-toggle, .howto-toggle:hover { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text); text-align: left; font: 500 14px var(--font-heading); }
+    .howto-toggle, .howto-toggle:hover { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 24px; border: 0; border-radius: inherit; background: transparent; color: var(--text); text-align: left; font: 500 14px var(--font-heading); cursor: pointer; }   /* the whole card header is the click target */
     .howto-toggle svg { flex: none; width: 18px; height: 18px; transition: transform .2s; }
-    .howto-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
-    #howtoBody { margin-top: 12px; }
+    .howto-toggle[aria-expanded="true"] .v { display: none; }   /* plus when collapsed, minus when expanded */
+    #howtoBody { padding: 0 24px 24px; }
     #howtoBody[hidden] { display: none; }
     .btns { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
     .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--surface-alt); border-bottom: 1px solid var(--border); padding: 16px 20px; }
@@ -187,8 +187,8 @@
         <div class="err" id="err-mobile" role="alert" hidden></div></div>
       <button type="button" id="resetForm" class="resetbtn">Reset form</button>
       </div>
-      <div class="card pad howto a-howto" style="overflow:visible">
-        <button type="button" class="howto-toggle" id="howtoToggle" aria-expanded="false" aria-controls="howtoBody"><span>Add your signature to Outlook</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="card howto a-howto" style="overflow:visible">
+        <button type="button" class="howto-toggle" id="howtoToggle" aria-expanded="false" aria-controls="howtoBody"><span>Add your signature to Outlook</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></button>
         <div id="howtoBody" hidden>
         <ol>
           <li>Fill out your details in the form.</li>
@@ -262,6 +262,7 @@
 
   <script>
     var BASE = "https://aduxdesigns.github.io/aduxdesigns/HRS/";
+    var DIVIDER_BASE = BASE;   // folder holding divider-100.png ... divider-500.png and line-100.png ... line-500.png (directly in this folder, not a sub-folder)
     var WEB = "healthrev.com";            // hard coded for every user
     var TITLE_SUFFIX = ", HealthRev Works"; // hard coded for every user
     var PHONE_STYLE = "dots";             // "dots" 781.769.3939 | "dashes" 781-769-3939 | "parens" (781) 769-3939
@@ -399,8 +400,8 @@
         '</linearGradient></defs></svg>';
     }
     var DOT_SVG = '<svg width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:6px;height:6px;"><circle cx="3" cy="3" r="3" fill="#45A2DA"/></svg>';
-    var LINE_EXTEND = 40;        // extra line length so the dot ends past the right edge of the name and title
-    var LINE_RIGHT_SPACE = 10;   // empty space to the right of the dot (a spacer cell, so Outlook cannot strip it)
+    var LINE_EXTEND = 30;        // extra line length so the dot ends past the right edge of the name and title
+    var LINE_RIGHT_SPACE = 0;    // empty space to the right of the dot (a spacer cell, so Outlook cannot strip it)
     function splitLineW(d) {
       /* total divider width (line + dot) is rounded UP to a multiple of 10 (min 100, max 500) so it matches one of the
          ready-made single-image files divider-100.png ... divider-500.png hosted next to logo.png */
@@ -410,17 +411,17 @@
     function splitLineHtml(w, merged) {
       var total = w + DOT.w + LINE_RIGHT_SPACE;
       if (merged) {   // copy time: ONE hosted png (line + dot together), so nothing can misalign and Gmail does not block it
-        var mw = w + DOT.w, one = '<img src="' + BASE + 'divider-' + mw + '.png" width="' + mw + '" height="' + DOT.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + mw + 'px;height:' + DOT.h + 'px;">';
+        var mw = w + DOT.w, one = '<img src="' + DIVIDER_BASE + 'divider-' + mw + '.png" width="' + mw + '" height="' + DOT.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + mw + 'px;height:' + DOT.h + 'px;">';
         return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="' + total + '" style="border-collapse:collapse;width:' + total + 'px;"><tr>' +
           '<td valign="top" width="' + mw + '" height="' + DOT.h + '" style="width:' + mw + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(one) + '</td>' +
-          '<td width="' + LINE_RIGHT_SPACE + '" height="' + DOT.h + '" style="width:' + LINE_RIGHT_SPACE + 'px;min-width:' + LINE_RIGHT_SPACE + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">&nbsp;</td>' +
+          (LINE_RIGHT_SPACE > 0 ? '<td width="' + LINE_RIGHT_SPACE + '" height="' + DOT.h + '" style="width:' + LINE_RIGHT_SPACE + 'px;min-width:' + LINE_RIGHT_SPACE + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">&nbsp;</td>' : '') +
           '</tr></table>';
       }
       var line = lineSvg(w), dot = DOT_SVG;
       return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="' + total + '" style="border-collapse:collapse;width:' + total + 'px;"><tr>' +
         '<td valign="middle" width="' + w + '" height="' + DOT.h + '" style="width:' + w + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(line) + '</td>' +
         '<td valign="middle" width="' + DOT.w + '" height="' + DOT.h + '" style="width:' + DOT.w + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(dot) + '</td>' +
-        '<td width="' + LINE_RIGHT_SPACE + '" height="' + DOT.h + '" style="width:' + LINE_RIGHT_SPACE + 'px;min-width:' + LINE_RIGHT_SPACE + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">&nbsp;</td>' +
+        (LINE_RIGHT_SPACE > 0 ? '<td width="' + LINE_RIGHT_SPACE + '" height="' + DOT.h + '" style="width:' + LINE_RIGHT_SPACE + 'px;min-width:' + LINE_RIGHT_SPACE + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">&nbsp;</td>' : '') +
         '</tr></table>';
     }
 
@@ -506,7 +507,7 @@
     function mobileDivider(w, merged) {
       if (merged) {
         var mw = w + DOT.w;
-        return '<p style="margin:0;padding:0;font-size:0;line-height:0;"><img src="' + BASE + 'divider-' + mw + '.png" width="' + mw + '" height="' + DOT.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + mw + 'px;height:' + DOT.h + 'px;"></p>';
+        return '<p style="margin:0;padding:0;font-size:0;line-height:0;"><img src="' + DIVIDER_BASE + 'divider-' + mw + '.png" width="' + mw + '" height="' + DOT.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + mw + 'px;height:' + DOT.h + 'px;"></p>';
       }
       return '<p style="margin:0;padding:0;font-size:0;line-height:0;white-space:nowrap;"><span style="display:inline-block;vertical-align:middle;">' + lineSvg(w) + '</span><span style="display:inline-block;vertical-align:middle;">' + DOT_SVG + '</span></p>';
     }
@@ -536,16 +537,42 @@
     }
 
 
+
+    /* ---- GRADIENT FROM CODE, NO IMAGE ----
+       The gradient is built from many tiny solid-colour cells (5px wide, 1px high), each one a step along the brand gradient.
+       Plain HTML (bgcolor), so there is nothing to host, nothing to block and nothing for the mobile editor to drop. */
+    var GRAD_STOPS = [[0, "#68C184"], [0.208354, "#4EC0B0"], [0.407358, "#2BBFCC"], [0.604735, "#00BBDA"], [0.803197, "#55A9DD"], [1, "#42A0D9"]];
+    function gradHex(t) {
+      function h2(h) {return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)];}
+      for (var i = 0; i < GRAD_STOPS.length - 1; i++) {
+        var a = GRAD_STOPS[i], b = GRAD_STOPS[i + 1];
+        if (t <= b[0]) {
+          var u = (t - a[0]) / (b[0] - a[0]), A = h2(a[1]), B = h2(b[1]);
+          return "#" + [0, 1, 2].map(function (k) {var v = Math.round(A[k] + (B[k] - A[k]) * u); return (v < 16 ? "0" : "") + v.toString(16);}).join("").toUpperCase();
+        }
+      }
+      return GRAD_STOPS[GRAD_STOPS.length - 1][1];
+    }
+    function gradientDivider(w, withDot) {
+      var SEG = 5, n = Math.max(2, Math.floor(w / SEG)), cells = "", Z = 'padding:0;font-size:0;line-height:1px;mso-line-height-rule:exactly;';
+      for (var i = 0; i < n; i++) {
+        var cw = i === n - 1 ? w - SEG * (n - 1) : SEG, c = gradHex(n === 1 ? 0 : i / (n - 1));
+        cells += '<td width="' + cw + '" height="1" bgcolor="' + c + '" style="width:' + cw + 'px;height:1px;background-color:' + c + ';' + Z + '">&nbsp;</td>';
+      }
+      var T = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;">';
+      if (!withDot) return T + '<tr>' + cells + '</tr></table>';
+      return T + '<tr><td colspan="' + n + '" height="2" style="height:2px;' + Z + '">&nbsp;</td>' +
+        '<td rowspan="3" width="5" height="5" bgcolor="#45A2DA" style="width:5px;height:5px;background-color:#45A2DA;border-radius:3px;' + Z + '">&nbsp;</td></tr>' +
+        '<tr>' + cells + '</tr><tr><td colspan="' + n + '" height="2" style="height:2px;' + Z + '">&nbsp;</td></tr></table>';
+    }
+
     /* ---- MOBILE, TEXT ONLY (per Afshin's feedback) ----
        No logo, no icons, no tables. Just stacked text lines plus the gradient line (with or without the dot).
        Fewest moving parts, so it renders the same in every mobile mail app. */
     function mTextDivider(w, merged, withDot) {
-      var total = w + DOT.w;                      // same overall length for both variants
-      if (merged) {                               // copy time: ONE hosted png (divider-N.png = line + dot, line-N.png = line only)
-        var f = (withDot ? 'divider-' : 'line-') + total + '.png', h = withDot ? DOT.h : 1;
-        return '<p style="margin:0;padding:0;font-size:0;line-height:0;"><img src="' + BASE + f + '" width="' + total + '" height="' + h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + total + 'px;height:' + h + 'px;"></p>';
-      }
-      return '<p style="margin:0;padding:0;font-size:0;line-height:0;white-space:nowrap;"><span style="display:inline-block;vertical-align:middle;">' + (withDot ? lineSvg(w) + '</span><span style="display:inline-block;vertical-align:middle;">' + DOT_SVG : lineSvg(total)) + '</span></p>';
+      // Always the gradient built from code (no image, nothing hosted). Same length for both variants.
+      var total = w + DOT.w;
+      return '<div style="margin:0;padding:0;">' + gradientDivider(withDot ? w : total, withDot) + '</div>';
     }
     var M_LABEL = {"phone.png": "Phone:", "mobile.png": "Mobile:", "web.png": "Web:"};
     function buildMobileText(d, tap, merged, withDot) {
