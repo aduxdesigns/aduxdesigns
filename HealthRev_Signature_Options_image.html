@@ -207,7 +207,7 @@
     <div class="col a-sigs">
       <div class="card" id="card4">
         <div class="head">
-          <div><b>Your signature (tap to call)</b><span>Phone numbers are tap-to-call links. Copy, then paste into Outlook.</span></div><button type="button" class="copybtn" id="copy4" data-label="Copy signature">Copy signature</button>
+          <div><b>Desktop / Web signature (tap to call)</b><span>For Outlook desktop and web. Phone numbers are tap-to-call links.</span></div><button type="button" class="copybtn" id="copy4" data-label="Copy signature">Copy signature</button>
         </div>
         <div class="sigwrap" id="wrap4">
           <div class="sig4"></div>
@@ -215,10 +215,26 @@
       </div>
       <div class="card" id="card5">
         <div class="head">
-          <div><b>Your signature (no tap to call)</b><span>Phone numbers are plain text, not tappable. Copy, then paste into Outlook.</span></div><button type="button" class="copybtn" id="copy5" data-label="Copy signature">Copy signature</button>
+          <div><b>Desktop / Web signature (no tap to call)</b><span>For Outlook desktop and web. Phone numbers are plain text.</span></div><button type="button" class="copybtn" id="copy5" data-label="Copy signature">Copy signature</button>
         </div>
         <div class="sigwrap" id="wrap5">
           <div class="sig5"></div>
+        </div>
+      </div>
+      <div class="card" id="card6">
+        <div class="head">
+          <div><b>Mobile signature (tap to call)</b><span>For the Outlook mobile app signature box. Same design as desktop, built as one flat table.</span></div><button type="button" class="copybtn" id="copy6" data-label="Copy signature">Copy signature</button>
+        </div>
+        <div class="sigwrap" id="wrap6">
+          <div class="sig6"></div>
+        </div>
+      </div>
+      <div class="card" id="card7">
+        <div class="head">
+          <div><b>Mobile signature (no tap to call)</b><span>For the Outlook mobile app signature box. Phone numbers are plain text.</span></div><button type="button" class="copybtn" id="copy7" data-label="Copy signature">Copy signature</button>
+        </div>
+        <div class="sigwrap" id="wrap7">
+          <div class="sig7"></div>
         </div>
       </div>
     </div>
@@ -453,6 +469,50 @@
       return GMAIL_CSS + DARK_CSS + '<u></u><table id="body" role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;background:transparent;font-family:' + FONT + ';font-size:11px;color:#231F20;-webkit-text-size-adjust:100%;text-size-adjust:100%;">' + rows + '</table>';
     }
 
+
+    /* ---- MOBILE-SAFE SIGNATURE ----
+       For pasting into the Outlook MOBILE app signature box. That editor flattens tables, spacer cells and padding,
+       which is what pushed the icons / logo out of line. This version has NO tables at all: just stacked lines
+       (logo, name, title, divider, then one line per phone / mobile / web with a 16px icon inline before the text).
+       Every line starts at the same left edge and every icon is the same 16px width, so the text always lines up. */
+    function mPara(cls, lh, inner, extra) {
+      return '<p' + (cls ? ' class="' + cls + '"' : '') + ' style="margin:0;padding:0;line-height:' + lh + 'px;mso-line-height-rule:exactly;white-space:nowrap;' + (extra || '') + '">' + inner + '</p>';
+    }
+    function mSpace(h) {
+      return '<p style="margin:0;padding:0;font-size:' + h + 'px;line-height:' + h + 'px;mso-line-height-rule:exactly;">&nbsp;</p>';
+    }
+    function mobileDivider(w, merged) {
+      if (merged) {
+        var mw = w + DOT.w;
+        return '<p style="margin:0;padding:0;font-size:0;line-height:0;"><img src="' + merged + '" width="' + mw + '" height="' + DOT.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + mw + 'px;height:' + DOT.h + 'px;"></p>';
+      }
+      return '<p style="margin:0;padding:0;font-size:0;line-height:0;white-space:nowrap;"><span style="display:inline-block;vertical-align:middle;">' + lineSvg(w) + '</span><span style="display:inline-block;vertical-align:middle;">' + DOT_SVG + '</span></p>';
+    }
+    function mobileRows(d) {
+      return items(d).map(function (it) {
+        var icon = '<img src="' + BASE + it[0] + '" width="16" height="16" alt="" border="0" style="border:0;outline:none;width:16px;height:16px;vertical-align:middle;">';
+        if (it[2]) icon = '<a href="' + it[2] + '" style="text-decoration:none;border:0;">' + icon + '</a>';
+        return mPara("hr-t", 22, icon + '&nbsp;&nbsp;&nbsp;' + it[1], 'font-family:' + FONT + ';font-size:' + BODY_PX + 'px;color:' + COLOR + ';');
+      }).join('');
+    }
+    function buildMobile(d, tap, merged) {
+      /* SAME DESIGN AS DESKTOP (logo left, name / title / line on the right, icon rows below), but built as ONE flat
+         table: no nested tables, no cell padding, no colspan tricks. The logo is a rowspan cell (vertically centred,
+         which gives the same 2px offset as desktop) and the icon rows reuse the same 40 | 10 | text columns, so
+         the mobile editor has nothing to rearrange. */
+      TAP = !!tap;
+      var lineW = splitLineW(d);
+      var logo = '<img src="' + BASE + 'logo.png" width="40" height="40" alt="HealthRev Works" border="0" style="display:block;border:0;outline:none;width:40px;height:40px;">';
+      var nameTd = nameCell(d, 16), titleTd = titleCell(d, 15);
+      var divTd = '<td valign="top" align="left" height="' + DOT.h + '" style="padding:0;font-size:0;line-height:0;height:' + DOT.h + 'px;">' + mobileDivider(lineW, merged) + '</td>';
+      var rows =
+        '<tr><td rowspan="5" valign="middle" align="left" width="40" style="width:40px;padding:0;">' + PIMG(logo) + '</td>' +
+        '<td rowspan="5" width="10" style="width:10px;min-width:10px;padding:0;font-size:0;line-height:0;">&nbsp;</td>' + nameTd + '</tr>' +
+        gap(2, 1) + '<tr>' + titleTd + '</tr>' + gap(5, 1) + '<tr>' + divTd + '</tr>' +
+        gap(5) + rowsHtml(d, 4);
+      return GMAIL_CSS + DARK_CSS + '<u></u><table id="body" role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;background:transparent;font-family:' + FONT + ';font-size:11px;color:#231F20;-webkit-text-size-adjust:100%;text-size-adjust:100%;">' + rows + '</table>';
+    }
+
     /* ---- copy time: merge the divider line and the dot into ONE png ----
        The preview shows the line and the dot as two images. When Copy signature is clicked, both are drawn onto one canvas
        (at 4x, so it stays sharp) and the signature is copied with that single png in place of the two parts. */
@@ -481,7 +541,7 @@
     }
 
     /* ---- preview ---- */
-    var current = {}, sigHtml4 = "", sigHtml5 = "";
+    var current = {}, sigHtml4 = "", sigHtml5 = "", sigHtml6 = "", sigHtml7 = "";
     function readData() {
       var d = {};
       ids.forEach(function (i) {d[i] = el[i].value.trim();});
@@ -493,10 +553,14 @@
       current = readData();
       sigHtml4 = build(current, true);
       sigHtml5 = build(current, false);
+      sigHtml6 = buildMobile(current, true);
+      sigHtml7 = buildMobile(current, false);
       mergedDivider(splitLineW(current)).catch(function () { });   // get the merged png ready before Copy is clicked
       saveDetails();
       document.querySelector(".sig4").innerHTML = sigHtml4.split(DARK_CSS).join("");
       document.querySelector(".sig5").innerHTML = sigHtml5.split(DARK_CSS).join("");
+      document.querySelector(".sig6").innerHTML = sigHtml6.split(DARK_CSS).join("");
+      document.querySelector(".sig7").innerHTML = sigHtml7.split(DARK_CSS).join("");
     }
     /* ---- remember what the user typed (this browser only) ---- */
     var STORE_KEY = "hrw-signature-details";
@@ -594,7 +658,7 @@
     }
     FIELD_ORDER.forEach(function (k) {el[k].addEventListener("input", function () {setError(k, "");});});
     /* Mobile is only validated when Copy is clicked (validateAll), never while typing. */
-    function bindCopy(btnId, wrapId, tap) {
+    function bindCopy(btnId, wrapId, builder) {
     document.getElementById(btnId).addEventListener("click", function () {
       var copyBtn = this, card = document.getElementById(wrapId);
       var first = validateAll();
@@ -605,7 +669,7 @@
         showToast("Please fill in the required fields to copy.", true, 4000);
         return;
       }
-      mergedDivider(splitLineW(current)).then(function (url) {return build(current, tap, url);}, function () {return null;})
+      mergedDivider(splitLineW(current)).then(function (url) {return builder(current, url);}, function () {return null;})
         .then(function (html) {
           if (!html) {showToast("Could not create the divider image. Please try again.", true, 4000); return;}
           copyHtml(LEAD_BREAK + html, "\n" + plainText(current), function (ok) {
@@ -618,8 +682,10 @@
         });
     });
     }
-    bindCopy("copy4", "wrap4", true);
-    bindCopy("copy5", "wrap5", false);
+    bindCopy("copy4", "wrap4", function (d, u) {return build(d, true, u);});
+    bindCopy("copy5", "wrap5", function (d, u) {return build(d, false, u);});
+    bindCopy("copy6", "wrap6", function (d, u) {return buildMobile(d, true, u);});
+    bindCopy("copy7", "wrap7", function (d, u) {return buildMobile(d, false, u);});
     var howtoBtn = document.getElementById("howtoToggle"), howtoBody = document.getElementById("howtoBody");
     howtoBtn.addEventListener("click", function () {
       var open = howtoBtn.getAttribute("aria-expanded") === "true";
