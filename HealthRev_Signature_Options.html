@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap">
-  <title>HealthRev Email Signature Generator (Tap to call)</title>
+  <title>HealthRev Email Signature Generator</title>
   <style>
     /* ===== BRAND TOKENS: replace these values with the brand style guide ===== */
     :root {
@@ -188,8 +188,8 @@
       <button type="button" id="resetForm" class="resetbtn">Reset form</button>
       </div>
       <div class="card howto a-howto" style="overflow:visible">
-        <button type="button" class="howto-toggle" id="howtoToggle" aria-expanded="false" aria-controls="howtoBody"><span>Add your signature to Outlook</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></button>
-        <div id="howtoBody" hidden>
+        <button type="button" class="howto-toggle" id="howtoToggle" aria-expanded="true" aria-controls="howtoBody"><span>Add your signature to Outlook</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></button>
+        <div id="howtoBody">
         <ol>
           <li>Fill out your details in the form.</li>
           <li>Click <b style="display:inline">Copy signature</b>.</li>
@@ -208,52 +208,20 @@
         </div>
       </div>
     <div class="col a-sigs">
-      <div class="card" id="card4">
-        <div class="head">
-          <div><b>Desktop / Web signature (tap to call)</b><span>Outlook desktop and web. Tap-to-call links.</span></div><button type="button" class="copybtn" id="copy4" data-label="Copy signature">Copy signature</button>
-        </div>
-        <div class="sigwrap" id="wrap4">
-          <div class="sig4"></div>
-        </div>
-      </div>
       <div class="card" id="card5">
         <div class="head">
-          <div><b>Desktop / Web signature (no tap to call)</b><span>Outlook desktop and web. Plain text numbers.</span></div><button type="button" class="copybtn" id="copy5" data-label="Copy signature">Copy signature</button>
+          <div><b>Desktop / Web version</b></div><button type="button" class="copybtn" id="copy5" data-label="Copy signature">Copy signature</button>
         </div>
         <div class="sigwrap" id="wrap5">
           <div class="sig5"></div>
         </div>
       </div>
-      <div class="card" id="card6">
-        <div class="head">
-          <div><b>Mobile, text only: line + dot (tap to call)</b><span>Text and line with dot. Phone numbers are tap-to-call links.</span></div><button type="button" class="copybtn" id="copy6" data-label="Copy signature">Copy signature</button>
-        </div>
-        <div class="sigwrap" id="wrap6">
-          <div class="sig6"></div>
-        </div>
-      </div>
       <div class="card" id="card7">
         <div class="head">
-          <div><b>Mobile, text only: line + dot (no tap to call)</b><span>Text and line with dot. Phone numbers are plain text.</span></div><button type="button" class="copybtn" id="copy7" data-label="Copy signature">Copy signature</button>
+          <div><b>Mobile version</b></div><button type="button" class="copybtn" id="copy7" data-label="Copy signature">Copy signature</button>
         </div>
         <div class="sigwrap" id="wrap7">
           <div class="sig7"></div>
-        </div>
-      </div>
-      <div class="card" id="card8">
-        <div class="head">
-          <div><b>Mobile, text only: line only (tap to call)</b><span>Text and line, no dot. Phone numbers are tap-to-call links.</span></div><button type="button" class="copybtn" id="copy8" data-label="Copy signature">Copy signature</button>
-        </div>
-        <div class="sigwrap" id="wrap8">
-          <div class="sig8"></div>
-        </div>
-      </div>
-      <div class="card" id="card9">
-        <div class="head">
-          <div><b>Mobile, text only: line only (no tap to call)</b><span>Text and line, no dot. Phone numbers are plain text.</span></div><button type="button" class="copybtn" id="copy9" data-label="Copy signature">Copy signature</button>
-        </div>
-        <div class="sigwrap" id="wrap9">
-          <div class="sig9"></div>
         </div>
       </div>
     </div>
@@ -400,6 +368,7 @@
         '</linearGradient></defs></svg>';
     }
     var DOT_SVG = '<svg width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:6px;height:6px;"><circle cx="3" cy="3" r="3" fill="#45A2DA"/></svg>';
+    var MOBILE_LINE_EXTEND = 5;   // mobile text-only versions: divider ends just 5px past the title text
     var LINE_EXTEND = 30;        // extra line length so the dot ends past the right edge of the name and title
     var LINE_RIGHT_SPACE = 0;    // empty space to the right of the dot (a spacer cell, so Outlook cannot strip it)
     function splitLineW(d) {
@@ -577,7 +546,7 @@
     var M_LABEL = {"phone.png": "Phone:", "mobile.png": "Mobile:", "web.png": "Web:"};
     function buildMobileText(d, tap, merged, withDot) {
       TAP = !!tap;
-      var w = splitLineW(d), body =
+      var w = Math.max(60, textWidthOf(d) + MOBILE_LINE_EXTEND - DOT.w), body =
         mPara("hr-t", 18, '<font face="' + HFONT + '" color="' + NAME_COLOR + '"><b>' + esc(d.name) + '</b></font>', 'font-family:' + HFONT + ';font-size:' + NAME_PX + 'px;font-weight:bold;color:' + NAME_COLOR + ';') +
         mPara("hr-sub", 17, '<font face="' + FONT + '" color="' + TITLE_COLOR + '">' + esc(d.titleFull) + '</font>', 'font-family:' + FONT + ';font-size:' + BODY_PX + 'px;color:' + TITLE_COLOR + ';') +
         mSpace(6) + mTextDivider(w, merged, withDot) + mSpace(6) +
@@ -615,7 +584,7 @@
     }
 
     /* ---- preview ---- */
-    var current = {}, sigHtml4 = "", sigHtml5 = "", sigHtml6 = "", sigHtml7 = "", sigHtml8 = "", sigHtml9 = "";
+    var current = {}, sigHtml5 = "", sigHtml7 = "";
     function readData() {
       var d = {};
       ids.forEach(function (i) {d[i] = el[i].value.trim();});
@@ -625,20 +594,12 @@
     }
     function render() {
       current = readData();
-      sigHtml4 = build(current, true);
       sigHtml5 = build(current, false);
-      sigHtml6 = buildMobileText(current, true, null, true);
       sigHtml7 = buildMobileText(current, false, null, true);
-      sigHtml8 = buildMobileText(current, true, null, false);
-      sigHtml9 = buildMobileText(current, false, null, false);
       mergedDivider(splitLineW(current)).catch(function () { });   // get the merged png ready before Copy is clicked
       saveDetails();
-      document.querySelector(".sig4").innerHTML = sigHtml4.split(DARK_CSS).join("");
       document.querySelector(".sig5").innerHTML = sigHtml5.split(DARK_CSS).join("");
-      document.querySelector(".sig6").innerHTML = sigHtml6.split(DARK_CSS).join("");
       document.querySelector(".sig7").innerHTML = sigHtml7.split(DARK_CSS).join("");
-      document.querySelector(".sig8").innerHTML = sigHtml8.split(DARK_CSS).join("");
-      document.querySelector(".sig9").innerHTML = sigHtml9.split(DARK_CSS).join("");
     }
     /* ---- remember what the user typed (this browser only) ---- */
     var STORE_KEY = "hrw-signature-details";
@@ -760,12 +721,8 @@
         });
     });
     }
-    bindCopy("copy4", "wrap4", function (d, u) {return build(d, true, u);});
     bindCopy("copy5", "wrap5", function (d, u) {return build(d, false, u);});
-    bindCopy("copy6", "wrap6", function (d, u) {return buildMobileText(d, true, u, true);});
     bindCopy("copy7", "wrap7", function (d, u) {return buildMobileText(d, false, u, true);});
-    bindCopy("copy8", "wrap8", function (d, u) {return buildMobileText(d, true, u, false);});
-    bindCopy("copy9", "wrap9", function (d, u) {return buildMobileText(d, false, u, false);});
     var howtoBtn = document.getElementById("howtoToggle"), howtoBody = document.getElementById("howtoBody");
     howtoBtn.addEventListener("click", function () {
       var open = howtoBtn.getAttribute("aria-expanded") === "true";
