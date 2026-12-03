@@ -360,6 +360,9 @@
        cannot show SVG. */
     var SPLIT_LINE = {h: 1};
     var DOT = {w: 6, h: 6};
+    var DOT_BOX_H = 10;   // the divider row is 10px tall (image is 6px, centred): Outlook clipped the top half of the dot when the row was exactly image height with line-height:0
+    function PDIV_DIV(img) {return '<div style="margin:0;padding:0;font-size:' + DOT_BOX_H + 'px;line-height:' + DOT_BOX_H + 'px;mso-line-height-rule:exactly;">' + img + '</div>';}
+    function PDIV(img) {return '<p style="margin:0;padding:0;font-size:' + DOT_BOX_H + 'px;line-height:' + DOT_BOX_H + 'px;mso-line-height-rule:exactly;">' + img + '</p>';}
     function lineSvg(w) {
       return '<svg width="' + w + '" height="1" viewBox="0 0 180 1" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:' + w + 'px;height:1px;">' +
         '<path d="M0 1V0L180 0V1L0 1Z" fill="url(#hrLineGrad)"/><defs><linearGradient id="hrLineGrad" x1="0" y1="-0.5" x2="180" y2="-0.5" gradientUnits="userSpaceOnUse">' +
@@ -368,6 +371,7 @@
         '</linearGradient></defs></svg>';
     }
     var DOT_SVG = '<svg width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:6px;height:6px;"><circle cx="3" cy="3" r="3" fill="#45A2DA"/></svg>';
+    var MOBILE_DIV_GAP = 0;       // mobile version: extra space (px) above/below the divider row, which is already 10px tall (0 = none)
     var MOBILE_LINE_EXTEND = 5;   // mobile text-only versions: divider ends just 5px past the title text
     var LINE_EXTEND = 30;        // extra line length so the dot ends past the right edge of the name and title
     var LINE_RIGHT_SPACE = 0;    // empty space to the right of the dot (a spacer cell, so Outlook cannot strip it)
@@ -380,16 +384,16 @@
     function splitLineHtml(w, merged) {
       var total = w + DOT.w + LINE_RIGHT_SPACE;
       if (merged) {   // copy time: ONE hosted png (line + dot together), so nothing can misalign and Gmail does not block it
-        var mw = w + DOT.w, one = '<img src="' + DIVIDER_BASE + 'divider-' + mw + '.png" width="' + mw + '" height="' + DOT.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + mw + 'px;height:' + DOT.h + 'px;">';
+        var mw = w + DOT.w, one = '<img src="' + DIVIDER_BASE + 'divider-' + mw + '.png" width="' + mw + '" height="' + DOT.h + '" alt="" border="0" style="border:0;outline:none;vertical-align:middle;width:' + mw + 'px;height:' + DOT.h + 'px;">';
         return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="' + total + '" style="border-collapse:collapse;width:' + total + 'px;"><tr>' +
-          '<td valign="top" width="' + mw + '" height="' + DOT.h + '" style="width:' + mw + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(one) + '</td>' +
+          '<td valign="middle" width="' + mw + '" height="' + DOT_BOX_H + '" style="width:' + mw + 'px;height:' + DOT_BOX_H + 'px;padding:0;">' + PDIV(one) + '</td>' +
           (LINE_RIGHT_SPACE > 0 ? '<td width="' + LINE_RIGHT_SPACE + '" height="' + DOT.h + '" style="width:' + LINE_RIGHT_SPACE + 'px;min-width:' + LINE_RIGHT_SPACE + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">&nbsp;</td>' : '') +
           '</tr></table>';
       }
       var line = lineSvg(w), dot = DOT_SVG;
       return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="' + total + '" style="border-collapse:collapse;width:' + total + 'px;"><tr>' +
-        '<td valign="middle" width="' + w + '" height="' + DOT.h + '" style="width:' + w + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(line) + '</td>' +
-        '<td valign="middle" width="' + DOT.w + '" height="' + DOT.h + '" style="width:' + DOT.w + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(dot) + '</td>' +
+        '<td valign="middle" width="' + w + '" height="' + DOT_BOX_H + '" style="width:' + w + 'px;height:' + DOT_BOX_H + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(line) + '</td>' +
+        '<td valign="middle" width="' + DOT.w + '" height="' + DOT_BOX_H + '" style="width:' + DOT.w + 'px;height:' + DOT_BOX_H + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(dot) + '</td>' +
         (LINE_RIGHT_SPACE > 0 ? '<td width="' + LINE_RIGHT_SPACE + '" height="' + DOT.h + '" style="width:' + LINE_RIGHT_SPACE + 'px;min-width:' + LINE_RIGHT_SPACE + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">&nbsp;</td>' : '') +
         '</tr></table>';
     }
@@ -434,7 +438,7 @@
        table width is forced, so Gmail iOS cannot squeeze the gap or shift the stack. */
     function build(d, tap, merged) {
       TAP = !!tap;
-      var lineW = splitLineW(d), LH_IMG = DOT.h;
+      var lineW = splitLineW(d), LH_IMG = DOT_BOX_H;
       var NH = 16 + FS, TH = 15 + FS, G1 = 2, G2 = 5;
       var stack = NH + G1 + TH + G2 + LH_IMG;            // height of the right-hand stack
       var logoTop = Math.max(0, Math.round(stack - 40 - (LH_IMG / 2 - 1))); // logo base sits at the line
@@ -468,17 +472,17 @@
        (logo, name, title, divider, then one line per phone / mobile / web with a 16px icon inline before the text).
        Every line starts at the same left edge and every icon is the same 16px width, so the text always lines up. */
     function mPara(cls, lh, inner, extra) {
-      return '<p' + (cls ? ' class="' + cls + '"' : '') + ' style="margin:0;padding:0;line-height:' + lh + 'px;mso-line-height-rule:exactly;white-space:nowrap;' + (extra || '') + '">' + inner + '</p>';
+      return '<div' + (cls ? ' class="' + cls + '"' : '') + ' style="margin:0;padding:0;line-height:' + lh + 'px;mso-line-height-rule:exactly;white-space:nowrap;' + (extra || '') + '">' + inner + '</div>';
     }
     function mSpace(h) {
-      return '<p style="margin:0;padding:0;font-size:' + h + 'px;line-height:' + h + 'px;mso-line-height-rule:exactly;">&nbsp;</p>';
+      return '<div style="margin:0;padding:0;font-size:' + h + 'px;line-height:' + h + 'px;mso-line-height-rule:exactly;">&nbsp;</div>';
     }
     function mobileDivider(w, merged) {
       if (merged) {
         var mw = w + DOT.w;
-        return '<p style="margin:0;padding:0;font-size:0;line-height:0;"><img src="' + DIVIDER_BASE + 'divider-' + mw + '.png" width="' + mw + '" height="' + DOT.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + mw + 'px;height:' + DOT.h + 'px;"></p>';
+        return PDIV_DIV('<img src="' + DIVIDER_BASE + 'divider-' + mw + '.png" width="' + mw + '" height="' + DOT.h + '" alt="" border="0" style="border:0;outline:none;vertical-align:middle;width:' + mw + 'px;height:' + DOT.h + 'px;">');
       }
-      return '<p style="margin:0;padding:0;font-size:0;line-height:0;white-space:nowrap;"><span style="display:inline-block;vertical-align:middle;">' + lineSvg(w) + '</span><span style="display:inline-block;vertical-align:middle;">' + DOT_SVG + '</span></p>';
+      return '<div style="margin:0;padding:0;font-size:' + DOT_BOX_H + 'px;line-height:' + DOT_BOX_H + 'px;white-space:nowrap;"><span style="display:inline-block;vertical-align:middle;">' + lineSvg(w) + '</span><span style="display:inline-block;vertical-align:middle;">' + DOT_SVG + '</span></div>';
     }
     function mobileRows(d) {
       return items(d).map(function (it) {
@@ -539,20 +543,29 @@
        No logo, no icons, no tables. Just stacked text lines plus the gradient line (with or without the dot).
        Fewest moving parts, so it renders the same in every mobile mail app. */
     function mTextDivider(w, merged, withDot) {
-      // Always the gradient built from code (no image, nothing hosted). Same length for both variants.
-      var total = w + DOT.w;
-      return '<div style="margin:0;padding:0;">' + gradientDivider(withDot ? w : total, withDot) + '</div>';
+      // Inline (no block of its own), so it sits in the same block as the text lines and no spacing can be added around it.
+      // Preview: line and dot are two separate SVGs. On Copy (merged set) they become ONE hosted png (divider-N.png).
+      if (merged) {
+        var mw = w + DOT.w;
+        return '<img src="' + DIVIDER_BASE + 'divider-' + mw + '.png" width="' + mw + '" height="' + DOT.h + '" alt="" border="0" style="border:0;outline:none;vertical-align:middle;width:' + mw + 'px;height:' + DOT.h + 'px;">';
+      }
+      return '<span style="display:inline-block;vertical-align:middle;">' + lineSvg(w) + '</span><span style="display:inline-block;vertical-align:middle;">' + DOT_SVG + '</span>';
     }
     var M_LABEL = {"phone.png": "Phone:", "mobile.png": "Mobile:", "web.png": "Web:"};
     function buildMobileText(d, tap, merged, withDot) {
+      /* ONE block, lines separated by <br>. Separate <p>/<div> blocks each got ~16px of extra space between them once the
+         signature went through Outlook and was opened in Gmail (iPhone). A <br> inside one block cannot gain spacing. */
       TAP = !!tap;
-      var w = Math.max(60, textWidthOf(d) + MOBILE_LINE_EXTEND - DOT.w), body =
-        mPara("hr-t", 18, '<font face="' + HFONT + '" color="' + NAME_COLOR + '"><b>' + esc(d.name) + '</b></font>', 'font-family:' + HFONT + ';font-size:' + NAME_PX + 'px;font-weight:bold;color:' + NAME_COLOR + ';') +
-        mPara("hr-sub", 17, '<font face="' + FONT + '" color="' + TITLE_COLOR + '">' + esc(d.titleFull) + '</font>', 'font-family:' + FONT + ';font-size:' + BODY_PX + 'px;color:' + TITLE_COLOR + ';') +
-        mSpace(6) + mTextDivider(w, merged, withDot) + mSpace(6) +
-        items(d).map(function (it) {
-          return mPara("hr-t", 18, '<span class="hr-sub" style="color:' + TITLE_COLOR + ';"><font color="' + TITLE_COLOR + '">' + M_LABEL[it[0]] + '</font></span>&nbsp;' + it[1], 'font-family:' + FONT + ';font-size:' + BODY_PX + 'px;color:' + COLOR + ';');
-        }).join('');
+      var w = Math.min(500, Math.max(100, Math.ceil((textWidthOf(d) + MOBILE_LINE_EXTEND) / 10) * 10)) - DOT.w;
+      var LH = 18;
+      var lines = [
+        '<span class="hr-t" style="font-family:' + HFONT + ';font-size:' + NAME_PX + 'px;font-weight:bold;color:' + NAME_COLOR + ';"><font face="' + HFONT + '" color="' + NAME_COLOR + '"><b>' + esc(d.name) + '</b></font></span>',
+        '<span class="hr-sub" style="font-family:' + FONT + ';font-size:' + BODY_PX + 'px;color:' + TITLE_COLOR + ';"><font face="' + FONT + '" color="' + TITLE_COLOR + '">' + esc(d.titleFull) + '</font></span>',
+        mTextDivider(w, merged, withDot)
+      ].concat(items(d).map(function (it) {
+        return '<span class="hr-sub" style="color:' + TITLE_COLOR + ';"><font color="' + TITLE_COLOR + '">' + M_LABEL[it[0]] + '</font></span>&nbsp;<span class="hr-t" style="color:' + COLOR + ';">' + it[1] + '</span>';
+      }));
+      var body = '<div style="margin:0;padding:0;font-family:' + FONT + ';font-size:' + BODY_PX + 'px;line-height:' + LH + 'px;mso-line-height-rule:exactly;white-space:nowrap;color:' + COLOR + ';">' + lines.join('<br>') + '</div>';
       return GMAIL_CSS + DARK_CSS + '<u></u><div id="body" style="font-family:' + FONT + ';font-size:' + BODY_PX + 'px;color:#231F20;-webkit-text-size-adjust:100%;text-size-adjust:100%;">' + body + '</div>';
     }
 
