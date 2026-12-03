@@ -70,6 +70,7 @@
     .crow { display: flex; gap: 14px; }
     .crow label { flex: 1; margin: 0; font-weight: 400; color: var(--muted); }
     .crow input[type=color] { display: block; width: 100%; height: 38px; padding: 3px; margin-top: 6px; cursor: pointer; }
+    .btns { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
     .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--surface-alt); border-bottom: 1px solid var(--border); padding: 16px 20px; }
     .head b { font-family: var(--font-heading); font-weight: 500; display: block; font-size: 14px; color: var(--text); }
     .head span { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
@@ -198,8 +199,8 @@
       <button type="button" id="resetForm" class="resetbtn">Reset form</button>
       </div>
       <div class="card pad howto a-howto" style="overflow:visible">
-        <button type="button" class="howto-toggle" id="howtoToggle" aria-expanded="true" aria-controls="howtoBody"><span>Add your signature to Outlook</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-        <div id="howtoBody">
+        <button type="button" class="howto-toggle" id="howtoToggle" aria-expanded="false" aria-controls="howtoBody"><span>Add your signature to Outlook</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div id="howtoBody" hidden>
         <ol>
           <li>Fill out your details in the form.</li>
           <li>Click <b style="display:inline">Copy signature</b>.</li>
@@ -238,8 +239,9 @@
         </div>
         <div class="card" id="card3">
           <div class="head">
-            <div><b>Signature 3: Auto-fit line and dot</b><span>Copies as a PNG image. Line and dot are separate images; the line auto-expands.</span></div><button type="button"
-              class="copybtn" id="copy3">Copy signature</button>
+            <div><b>Signature 3: Auto-fit line and dot</b><span>Copy as code (editable HTML) or as an image (PNG). Line and dot are separate images; the line auto-expands.</span></div><div class="btns"><button type="button"
+              class="copybtn" id="copy3Code" data-label="Copy as code">Copy as code</button><button type="button"
+              class="copybtn" id="copy3" data-label="Copy as image">Copy as image</button></div>
           </div>
           <div class="sigwrap" id="wrap3">
             <div class="sig3"></div>
@@ -247,8 +249,9 @@
         </div>
         <div class="card" id="card4">
           <div class="head">
-            <div><b>Signature 4: Auto-fit line and dot</b><span>Copies as a PNG image. Line and dot are separate images; the line auto-expands.</span></div><button type="button"
-              class="copybtn" id="copy4">Copy signature</button>
+            <div><b>Signature 4: Auto-fit line and dot</b><span>Copy as code (editable HTML) or as an image (PNG). Line and dot are separate images; the line auto-expands.</span></div><div class="btns"><button type="button"
+              class="copybtn" id="copy4Code" data-label="Copy as code">Copy as code</button><button type="button"
+              class="copybtn" id="copy4" data-label="Copy as image">Copy as image</button></div>
           </div>
           <div class="sigwrap" id="wrap4">
             <div class="sig4"></div>
@@ -654,7 +657,7 @@
     function clearCopied() {
       clearTimeout(window._c);
       document.querySelectorAll(".sigwrap").forEach(function (c) {c.classList.remove("flash");});
-      document.querySelectorAll(".copybtn").forEach(function (b) {b.textContent = "Copy signature"; b.classList.remove("done");});
+      document.querySelectorAll(".copybtn").forEach(function (b) {b.textContent = b.getAttribute("data-label") || "Copy signature"; b.classList.remove("done");});
     }
     /* ---- validation: message directly under the field, clears as soon as the user types ---- */
     var FIELD_ORDER = ["name", "title", "phone", "mobile"];
@@ -715,6 +718,8 @@
         window._c = setTimeout(clearCopied, 2000);
       });
     });}
+    wireCopy(document.getElementById("copy3Code"), function () {return sigHtml3;}, document.getElementById("wrap3"));
+    wireCopy(document.getElementById("copy4Code"), function () {return sigHtml4;}, document.getElementById("wrap4"));
     wirePng(document.getElementById("copy3"), document.getElementById("wrap3"));
     wirePng(document.getElementById("copy4"), document.getElementById("wrap4"));
     Object.keys(cEl).forEach(function (k) {cEl[k].addEventListener("input", function () {
