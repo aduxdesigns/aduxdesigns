@@ -28,19 +28,19 @@
     }
     /* ---- top header bar ---- */
     .topbar { background: var(--header-bg); border-bottom: 1px solid var(--header-border); }
-    .topbar-in { max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .topbar-in { max-width: 1640px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .logo { height: 32px; width: auto; display: block; flex: none; }
     .topbar-title { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
     .topbar-title { display: inline-flex; align-items: center; gap: 8px; }
-    .live-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #68C184; box-shadow: 0 0 0 0 rgba(104, 193, 132, .55); animation: livePulse 2s ease-out infinite; }
-    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(104, 193, 132, .55); } 70% { box-shadow: 0 0 0 7px rgba(104, 193, 132, 0); } 100% { box-shadow: 0 0 0 0 rgba(104, 193, 132, 0); } }
-    @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
     @media (max-width: 860px) { .topbar-in { height: 56px; padding: 0 16px; } .logo { height: 28px; } }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: var(--font-ui); color: var(--text-body); background: var(--page-bg); }
-    .app { display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "form howto" "form sigs"; gap: 24px; max-width: 1180px; margin: 0 auto; padding: 32px 24px; align-items: start; }
+    .app { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "form howto" "form sigs"; gap: 24px; max-width: 1640px; margin: 0 auto; padding: 32px 24px; align-items: start; }
     .a-form { grid-area: form; } .a-howto { grid-area: howto; } .a-sigs { grid-area: sigs; }
     .col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+    .col.a-sigs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }   /* signature cards side by side */
+    .head > div { min-width: 0; }
+    @media (max-width: 1300px) { .col.a-sigs { grid-template-columns: minmax(0, 1fr); } }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: border-color .25s, box-shadow .25s; }
     .sigwrap { border: 1px solid transparent; transition: border-color .25s, box-shadow .25s, background-color .25s; }
     .sigwrap.flash { border-color: var(--accent); background-color: #F7FCF9; }  /* very light green */
@@ -68,12 +68,6 @@
     .howto-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
     #howtoBody { margin-top: 12px; }
     #howtoBody[hidden] { display: none; }
-    .colors { margin: 4px 0 20px; padding-top: 16px; border-top: 1px solid var(--border); }
-    .colors .ttl { font-size: 12px; font-weight: 500; color: var(--text); }
-    .colors .hint { font-size: 12px; color: var(--muted); margin: 3px 0 12px; }
-    .crow { display: flex; gap: 14px; }
-    .crow label { flex: 1; margin: 0; font-weight: 400; color: var(--muted); }
-    .crow input[type=color] { display: block; width: 100%; height: 38px; padding: 3px; margin-top: 6px; cursor: pointer; }
     .btns { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
     .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--surface-alt); border-bottom: 1px solid var(--border); padding: 16px 20px; }
     .head b { font-family: var(--font-heading); font-weight: 500; display: block; font-size: 14px; color: var(--text); }
@@ -170,7 +164,7 @@
 <path d="M29.0805 64.2669C28.8441 63.1019 27.7083 62.3471 26.5391 62.5824C25.37 62.8177 24.6193 63.9546 24.8547 65.1238C25.0911 66.2888 26.2269 67.0436 27.396 66.8082C28.5652 66.5729 29.3158 65.436 29.0805 64.2669Z" fill="#68C184"/>
 <path d="M32.0141 68.7436C30.6089 69.8435 30.3614 71.8742 31.4612 73.2795C32.5611 74.6847 34.5919 74.9323 35.9971 73.8324C37.4023 72.7325 37.6499 70.7017 36.55 69.2965C35.4502 67.8913 33.4194 67.6437 32.0141 68.7436Z" fill="#68C184"/>
 <path d="M41.6375 72.9131C40.0913 74.7215 40.3039 77.441 42.1123 78.9872C43.9208 80.5334 46.6402 80.3208 48.1864 78.5123C49.7326 76.7039 49.52 73.9845 47.7116 72.4383C45.9031 70.8921 43.1837 71.1047 41.6375 72.9131Z" fill="#68C184"/>
-</svg><span class="topbar-title">Email Signature Configuration<span class="live-dot" role="img" aria-label="Page is live" title="Live"></span></span></div></header>
+</svg><span class="topbar-title">Email Signature Configuration</span></div></header>
   <div class="app">
       <div class="card pad a-form" style="overflow:visible">
         <h1>Your Details</h1>
@@ -191,15 +185,6 @@
       <div class="fld"><label for="mobile">Mobile <span class="opt">(optional)</span></label>
         <input id="mobile" inputmode="numeric" maxlength="14" autocomplete="off" aria-describedby="err-mobile">
         <div class="err" id="err-mobile" role="alert" hidden></div></div>
-      <div class="colors">
-        <div class="ttl">Signature colors</div>
-        <div class="hint">Applies to Signatures 3 and 4.</div>
-        <div class="crow">
-          <label for="cName">Name<input type="color" id="cName" value="#1D3766"></label>
-          <label for="cTitle">Title<input type="color" id="cTitle" value="#8C8B8D"></label>
-          <label for="cContact">Phone / mobile / web<input type="color" id="cContact" value="#1D3766"></label>
-        </div>
-      </div>
       <button type="button" id="resetForm" class="resetbtn">Reset form</button>
       </div>
       <div class="card pad howto a-howto" style="overflow:visible">
@@ -223,44 +208,54 @@
         </div>
       </div>
     <div class="col a-sigs">
-      <div class="card" id="card">
-          <div class="head">
-            <div><b>Signature 1: Fixed line graphic</b><span>Plain numbers (not tappable). Line and dot are one image; one of 4 lengths is chosen from your title.</span></div><button type="button"
-              class="copybtn" id="copy1">Copy signature</button>
-          </div>
-          <div class="sigwrap" id="wrap1">
-            <div class="sig"></div>
-          </div>
+      <div class="card" id="card4">
+        <div class="head">
+          <div><b>Desktop / Web signature (tap to call)</b><span>Outlook desktop and web. Tap-to-call links.</span></div><button type="button" class="copybtn" id="copy4" data-label="Copy signature">Copy signature</button>
         </div>
-        <div class="card" id="card2">
-          <div class="head">
-            <div><b>Signature 2: Fixed line graphic, tap to call</b><span>Numbers and icons open the dialer. Line and dot are one image; one of 4 lengths is chosen from your title.</span></div><button type="button"
-              class="copybtn" id="copy2">Copy signature</button>
-          </div>
-          <div class="sigwrap" id="wrap2">
-            <div class="sig2"></div>
-          </div>
+        <div class="sigwrap" id="wrap4">
+          <div class="sig4"></div>
         </div>
-        <div class="card" id="card3">
-          <div class="head">
-            <div><b>Signature 3: Auto-fit line and dot</b><span>Copy as code (editable HTML) or as an image (PNG). Line and dot are separate images; the line auto-expands.</span></div><div class="btns"><button type="button"
-              class="copybtn" id="copy3Code" data-label="Copy as code">Copy as code</button><button type="button"
-              class="copybtn" id="copy3" data-label="Copy as image">Copy as image</button></div>
-          </div>
-          <div class="sigwrap" id="wrap3">
-            <div class="sig3"></div>
-          </div>
+      </div>
+      <div class="card" id="card5">
+        <div class="head">
+          <div><b>Desktop / Web signature (no tap to call)</b><span>Outlook desktop and web. Plain text numbers.</span></div><button type="button" class="copybtn" id="copy5" data-label="Copy signature">Copy signature</button>
         </div>
-        <div class="card" id="card4">
-          <div class="head">
-            <div><b>Signature 4: Auto-fit line and dot</b><span>Copy as code (editable HTML) or as an image (PNG). Line and dot are separate images; the line auto-expands.</span></div><div class="btns"><button type="button"
-              class="copybtn" id="copy4Code" data-label="Copy as code">Copy as code</button><button type="button"
-              class="copybtn" id="copy4" data-label="Copy as image">Copy as image</button></div>
-          </div>
-          <div class="sigwrap" id="wrap4">
-            <div class="sig4"></div>
-          </div>
+        <div class="sigwrap" id="wrap5">
+          <div class="sig5"></div>
         </div>
+      </div>
+      <div class="card" id="card6">
+        <div class="head">
+          <div><b>Mobile, text only: line + dot (tap to call)</b><span>Text and line with dot. Phone numbers are tap-to-call links.</span></div><button type="button" class="copybtn" id="copy6" data-label="Copy signature">Copy signature</button>
+        </div>
+        <div class="sigwrap" id="wrap6">
+          <div class="sig6"></div>
+        </div>
+      </div>
+      <div class="card" id="card7">
+        <div class="head">
+          <div><b>Mobile, text only: line + dot (no tap to call)</b><span>Text and line with dot. Phone numbers are plain text.</span></div><button type="button" class="copybtn" id="copy7" data-label="Copy signature">Copy signature</button>
+        </div>
+        <div class="sigwrap" id="wrap7">
+          <div class="sig7"></div>
+        </div>
+      </div>
+      <div class="card" id="card8">
+        <div class="head">
+          <div><b>Mobile, text only: line only (tap to call)</b><span>Text and line, no dot. Phone numbers are tap-to-call links.</span></div><button type="button" class="copybtn" id="copy8" data-label="Copy signature">Copy signature</button>
+        </div>
+        <div class="sigwrap" id="wrap8">
+          <div class="sig8"></div>
+        </div>
+      </div>
+      <div class="card" id="card9">
+        <div class="head">
+          <div><b>Mobile, text only: line only (no tap to call)</b><span>Text and line, no dot. Phone numbers are plain text.</span></div><button type="button" class="copybtn" id="copy9" data-label="Copy signature">Copy signature</button>
+        </div>
+        <div class="sigwrap" id="wrap9">
+          <div class="sig9"></div>
+        </div>
+      </div>
     </div>
   </div>
   <div id="toast" class="toast" role="status"></div>
@@ -384,57 +379,44 @@
       }).join(gap(g || 6));
     }
 
-    /* ---- Signatures 1 and 2: FIXED line + dot, ONE merged image, 4 lengths ----
-       short.png, medium.png, long.png, extra_long.png (hosted next to logo.png). Each image is the 1px line + dot in one file.
-       NO stretching or squeezing: the real pixel size of every image is read when the page loads, and each image is shown at
-       its own aspect ratio. Its height is set to the dot size (8px, same as Signatures 3 and 4), so the width follows from the
-       file itself. This works whether the PNGs were exported at 1x, 2x or 3x.
-       The image used is the shortest one that still reaches the end of the longer of the name and the title. */
-    var FIXED_LINES = [
-      {src: "extra_short.png", w: 180, h: 8},
-      {src: "short.png",      w: 240, h: 8},   // w / h here are only placeholders until the real size is read
-      {src: "medium.png",     w: 330, h: 8},
-      {src: "long.png",       w: 420, h: 8},
-      {src: "extra_long.png", w: 510, h: 8}
-    ];
-    var FIXED_SHOW_H = 8;   // displayed height of every fixed graphic = the dot size
-    FIXED_LINES.forEach(function (f) {
-      var im = new Image();
-      im.onload = function () {
-        if (!im.naturalWidth || !im.naturalHeight) return;
-        f.h = FIXED_SHOW_H;
-        f.w = Math.round(im.naturalWidth * FIXED_SHOW_H / im.naturalHeight);
-        if (typeof render === "function" && window._ready) render();
-      };
-      im.src = BASE + f.src;
-    });
     function textWidthOf(d) {return Math.max(textW(d.name || "", NAME_PX, true), textW(d.titleFull || "", BODY_PX));}
-    function pickFixed(d) {
-      var need = textWidthOf(d);
-      for (var i = 0; i < FIXED_LINES.length; i++) if (FIXED_LINES[i].w >= need) return FIXED_LINES[i];
-      return FIXED_LINES[FIXED_LINES.length - 1];   // longer than the longest graphic: use the longest
-    }
-    function fixedLineHtml(f) {
-      return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="' + f.w + '" style="border-collapse:collapse;width:' + f.w + 'px;"><tr><td align="left" valign="top" width="' + f.w + '" height="' + f.h + '" style="width:' + f.w + 'px;height:' + f.h + 'px;padding:0;font-size:0;line-height:0;">' +
-        PIMG('<img src="' + BASE + f.src + '" width="' + f.w + '" height="' + f.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + f.w + 'px;height:' + f.h + 'px;">') + '</td></tr></table>';
-    }
 
     /* ---- Signatures 3 and 4: line and dot are TWO images side by side (the original auto-expanding version) ----
        The line PNG is a 500px wide gradient, 1px high. Only its WIDTH changes: it is set to the width of the longer of the
        name and the title, minus the dot, so the dot ends level with the text. The height stays 1px, so the gradient never
        stretches. The dot is always 8 x 8 px. Both sit in one table row, vertically centred, so the line runs through the
        middle of the dot. */
-    var SPLIT_LINE = {src: "divider_line_1px.png", h: 1};
-    var DOT = {src: "divider_dot.png", w: 8, h: 8};
-    var LINE_EXTEND = 12;        // extra line length so the dot ends past the right edge of the name and title
+    /* The divider is now drawn from SVG code (no image files). The line is stretched to any width; the dot is 7 x 7.
+       In the preview they are inline SVG. When Copy signature is clicked both are turned into ONE png, because Outlook
+       cannot show SVG. */
+    var SPLIT_LINE = {h: 1};
+    var DOT = {w: 6, h: 6};
+    function lineSvg(w) {
+      return '<svg width="' + w + '" height="1" viewBox="0 0 180 1" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:' + w + 'px;height:1px;">' +
+        '<path d="M0 1V0L180 0V1L0 1Z" fill="url(#hrLineGrad)"/><defs><linearGradient id="hrLineGrad" x1="0" y1="-0.5" x2="180" y2="-0.5" gradientUnits="userSpaceOnUse">' +
+        '<stop stop-color="#68C184"/><stop offset="0.208354" stop-color="#4EC0B0"/><stop offset="0.407358" stop-color="#2BBFCC"/>' +
+        '<stop offset="0.604735" stop-color="#00BBDA"/><stop offset="0.803197" stop-color="#55A9DD"/><stop offset="1" stop-color="#42A0D9"/>' +
+        '</linearGradient></defs></svg>';
+    }
+    var DOT_SVG = '<svg width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:6px;height:6px;"><circle cx="3" cy="3" r="3" fill="#45A2DA"/></svg>';
+    var LINE_EXTEND = 40;        // extra line length so the dot ends past the right edge of the name and title
     var LINE_RIGHT_SPACE = 10;   // empty space to the right of the dot (a spacer cell, so Outlook cannot strip it)
     function splitLineW(d) {
-      return Math.max(30, textWidthOf(d) - DOT.w + LINE_EXTEND);
+      /* total divider width (line + dot) is rounded UP to a multiple of 10 (min 100, max 500) so it matches one of the
+         ready-made single-image files divider-100.png ... divider-500.png hosted next to logo.png */
+      var total = Math.min(500, Math.max(100, Math.ceil((textWidthOf(d) + LINE_EXTEND) / 10) * 10));
+      return total - DOT.w;
     }
-    function splitLineHtml(w) {
-      var im = SPLIT_LINE, total = w + DOT.w + LINE_RIGHT_SPACE;
-      var line = '<img src="' + BASE + im.src + '" width="' + w + '" height="' + im.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + w + 'px;height:' + im.h + 'px;">';
-      var dot = '<img src="' + BASE + DOT.src + '" width="' + DOT.w + '" height="' + DOT.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + DOT.w + 'px;height:' + DOT.h + 'px;">';
+    function splitLineHtml(w, merged) {
+      var total = w + DOT.w + LINE_RIGHT_SPACE;
+      if (merged) {   // copy time: ONE hosted png (line + dot together), so nothing can misalign and Gmail does not block it
+        var mw = w + DOT.w, one = '<img src="' + BASE + 'divider-' + mw + '.png" width="' + mw + '" height="' + DOT.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + mw + 'px;height:' + DOT.h + 'px;">';
+        return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="' + total + '" style="border-collapse:collapse;width:' + total + 'px;"><tr>' +
+          '<td valign="top" width="' + mw + '" height="' + DOT.h + '" style="width:' + mw + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(one) + '</td>' +
+          '<td width="' + LINE_RIGHT_SPACE + '" height="' + DOT.h + '" style="width:' + LINE_RIGHT_SPACE + 'px;min-width:' + LINE_RIGHT_SPACE + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">&nbsp;</td>' +
+          '</tr></table>';
+      }
+      var line = lineSvg(w), dot = DOT_SVG;
       return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="' + total + '" style="border-collapse:collapse;width:' + total + 'px;"><tr>' +
         '<td valign="middle" width="' + w + '" height="' + DOT.h + '" style="width:' + w + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(line) + '</td>' +
         '<td valign="middle" width="' + DOT.w + '" height="' + DOT.h + '" style="width:' + DOT.w + 'px;height:' + DOT.h + 'px;padding:0;font-size:0;line-height:0;">' + PIMG(dot) + '</td>' +
@@ -480,98 +462,133 @@
     /* ---- signature (compact: logo left, name / title / line stacked on the right) ----
        Everything is top-aligned with explicit padding instead of valign="bottom", and no outer
        table width is forced, so Gmail iOS cannot squeeze the gap or shift the stack. */
-    function build(d, tap, split, colors) {
+    function build(d, tap, merged) {
       TAP = !!tap;
-      colors = colors || {name: COLOR, title: "#8C8B8D", contact: COLOR};
-      NAME_COLOR = colors.name; TITLE_COLOR = colors.title;
-      var lineW = split ? splitLineW(d) : 0, LH_IMG = split ? DOT.h : pickFixed(d).h;
+      var lineW = splitLineW(d), LH_IMG = DOT.h;
       var NH = 16 + FS, TH = 15 + FS, G1 = 2, G2 = 5;
       var stack = NH + G1 + TH + G2 + LH_IMG;            // height of the right-hand stack
       var logoTop = Math.max(0, Math.round(stack - 40 - (LH_IMG / 2 - 1))); // logo base sits at the line
       var right = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">' +
         '<tr>' + nameCell(d, 16) + '</tr>' + gap(G1, 1) +
         '<tr>' + titleCell(d, 15) + '</tr>' + gap(G2, 1) +
-        '<tr><td valign="top" align="left" style="padding:0;font-size:0;line-height:0;">' + (split ? splitLineHtml(lineW) : fixedLineHtml(pickFixed(d))) + '</td></tr></table>';
-      var rows = '<tr><td valign="top" width="40" style="width:40px;padding:' + logoTop + 'px 0 0 0;"><p style="margin:0;padding:0;font-size:0;line-height:0;"><img src="' + BASE + 'logo.png" width="40" height="40" alt="HealthRev Works" border="0" style="display:block;border:0;outline:none;width:40px;height:40px;"></p></td>' +
+        '<tr><td valign="top" align="left" style="padding:0;font-size:0;line-height:0;">' + splitLineHtml(lineW, merged) + '</td></tr></table>';
+      /* ALIGNMENT FIX: every row lives in ONE outer table with three shared columns
+         (40px logo/icon | 10px spacer | text), so the phone/web rows cannot drift away from the
+         logo + name block in Outlook mobile. The logo is offset with a spacer ROW instead of cell
+         padding (padding gets stripped), and a zero-height row pins the column widths. */
+      var logoImg = '<img src="' + BASE + 'logo.png" width="40" height="40" alt="HealthRev Works" border="0" style="display:block;border:0;outline:none;width:40px;min-width:40px;max-width:40px;height:40px;">';
+      var logoCell = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="40" style="border-collapse:collapse;width:40px;">' +
+        (logoTop > 0 ? gap(logoTop, 1) : '') +
+        '<tr><td valign="top" width="40" height="40" style="width:40px;height:40px;padding:0;font-size:0;line-height:0;">' + PIMG(logoImg) + '</td></tr></table>';
+      var colW = '<tr><td width="40" height="0" style="width:40px;min-width:40px;padding:0;font-size:0;line-height:0;height:0;"></td>' +
+        '<td width="10" height="0" style="width:10px;min-width:10px;padding:0;font-size:0;line-height:0;height:0;"></td>' +
+        '<td height="0" style="padding:0;font-size:0;line-height:0;height:0;"></td></tr>';
+      var rows = colW +
+        '<tr><td valign="top" align="left" width="40" style="width:40px;padding:0;">' + logoCell + '</td>' +
         SPACER10 +
-        '<td valign="top" style="padding:0;">' + right + '</td></tr>' +
-        gap(5) + '<tr><td colspan="3" style="padding:0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0">' + rowsHtml(d, 4).split(COLOR).join(colors.contact) + '</table></td></tr>';
+        '<td valign="top" align="left" style="padding:0;">' + right + '</td></tr>' +
+        gap(5) + rowsHtml(d, 4);
       return GMAIL_CSS + DARK_CSS + '<u></u><table id="body" role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;background:transparent;font-family:' + FONT + ';font-size:11px;color:#231F20;-webkit-text-size-adjust:100%;text-size-adjust:100%;">' + rows + '</table>';
     }
 
-    /* ---- colour pickers (Signatures 3 and 4) ---- */
-    var DEFAULT_COLORS = {name: "#1D3766", title: "#8C8B8D", contact: "#1D3766"};
-    var cEl = {name: document.getElementById("cName"), title: document.getElementById("cTitle"), contact: document.getElementById("cContact")};
-    var COLOR_KEY = "hrw-signature-colors";
-    function pickedColors() {return {name: cEl.name.value, title: cEl.title.value, contact: cEl.contact.value};}
-    (function () {
-      try {var v = JSON.parse(localStorage.getItem(COLOR_KEY) || "null"); if (v) Object.keys(cEl).forEach(function (k) {if (/^#[0-9a-f]{6}$/i.test(v[k] || "")) cEl[k].value = v[k];});} catch (e) { }
-    })();
 
-    /* ---- Signatures 3 and 4: copy as PNG ----
-       The signature is drawn on a canvas at 3x (sharp on retina screens) using the same layout numbers as the HTML version.
-       The clipboard gets the PNG plus a small HTML wrapper (<img> shown at 1x size), so Outlook pastes it at the right size. */
-    var PNG_SCALE = 3;
-    function loadImg(name) {
-      return new Promise(function (res, rej) {
-        var im = new Image(); im.crossOrigin = "anonymous";
-        im.onload = function () {res(im);}; im.onerror = function () {rej(new Error("image " + name));};
-        im.src = BASE + name;
-      });
+    /* ---- MOBILE-SAFE SIGNATURE ----
+       For pasting into the Outlook MOBILE app signature box. That editor flattens tables, spacer cells and padding,
+       which is what pushed the icons / logo out of line. This version has NO tables at all: just stacked lines
+       (logo, name, title, divider, then one line per phone / mobile / web with a 16px icon inline before the text).
+       Every line starts at the same left edge and every icon is the same 16px width, so the text always lines up. */
+    function mPara(cls, lh, inner, extra) {
+      return '<p' + (cls ? ' class="' + cls + '"' : '') + ' style="margin:0;padding:0;line-height:' + lh + 'px;mso-line-height-rule:exactly;white-space:nowrap;' + (extra || '') + '">' + inner + '</p>';
     }
-    function drawSignature(d, c) {
-      var rowsList = [];
-      if (d.phoneText) rowsList.push(["phone.png", d.phoneText, false]);
-      if (d.mobile) rowsList.push(["mobile.png", d.mobile, false]);
-      rowsList.push(["web.png", WEB, true]);
-      var names = ["logo.png", SPLIT_LINE.src, DOT.src].concat(rowsList.map(function (r) {return r[0];}));
-      return Promise.all(names.map(loadImg)).then(function (imgs) {
-        var logo = imgs[0], line = imgs[1], dot = imgs[2], S = PNG_SCALE;
-        var X0 = 50, NAME_TOP = 0, TITLE_TOP = 18, LINE_TOP = 38, ROWS_TOP = 51, LH = 16, RG = 4;
-        var lineW = splitLineW(d), logoTop = 3;
-        var cv = document.createElement("canvas"), g, i;
-        ctx.font = "12px " + FONT;
-        var textMax = Math.max(textWidthOf(d), lineW + DOT.w);
-        rowsList.forEach(function (r) {textMax = Math.max(textMax, textW(r[1], BODY_PX));});
-        var W = Math.ceil(X0 + textMax + 4), H = ROWS_TOP + rowsList.length * LH + (rowsList.length - 1) * RG + 2;
-        cv.width = W * S; cv.height = H * S;
-        g = cv.getContext("2d"); g.scale(S, S); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-        g.textBaseline = "alphabetic";
-        g.drawImage(logo, 0, logoTop, 40, 40);
-        g.fillStyle = c.name; g.font = "bold " + NAME_PX + "px " + FONT; g.fillText(d.name, X0, NAME_TOP + 12);
-        g.fillStyle = c.title; g.font = BODY_PX + "px " + FONT; g.fillText(d.titleFull, X0, TITLE_TOP + 11.5);
-        g.drawImage(line, X0, LINE_TOP + (DOT.h - SPLIT_LINE.h) / 2, lineW, SPLIT_LINE.h);
-        g.drawImage(dot, X0 + lineW, LINE_TOP, DOT.w, DOT.h);
-        rowsList.forEach(function (r, k) {
-          var top = ROWS_TOP + k * (LH + RG);
-          g.drawImage(imgs[3 + k], 12, top, 16, 16);
-          g.fillStyle = c.contact; g.font = BODY_PX + "px " + FONT; g.fillText(r[1], X0, top + 12);
-          if (r[2]) {var w = g.measureText(r[1]).width; g.fillRect(X0, top + 13.5, w, 1);}
-        });
-        return {canvas: cv, w: W, h: H};
-      });
+    function mSpace(h) {
+      return '<p style="margin:0;padding:0;font-size:' + h + 'px;line-height:' + h + 'px;mso-line-height-rule:exactly;">&nbsp;</p>';
     }
-    function copyPng(d, c, cb) {
-      var made = drawSignature(d, c);
-      var pngP = made.then(function (m) {return new Promise(function (res, rej) {m.canvas.toBlob(function (b) {b ? res(b) : rej(new Error("png"));}, "image/png");});});
-      var htmlP = made.then(function (m) {
-        return new Blob(['<img src="' + m.canvas.toDataURL("image/png") + '" width="' + m.w + '" height="' + m.h + '" alt="' + esc(d.name) + '" style="display:block;border:0;width:' + m.w + 'px;height:' + m.h + 'px;">'], {type: "text/html"});
-      });
-      function download() {
-        pngP.then(function (b) {
-          var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "email-signature.png";
-          document.body.appendChild(a); a.click(); document.body.removeChild(a); cb("download");
-        }, function () {cb(false);});
+    function mobileDivider(w, merged) {
+      if (merged) {
+        var mw = w + DOT.w;
+        return '<p style="margin:0;padding:0;font-size:0;line-height:0;"><img src="' + BASE + 'divider-' + mw + '.png" width="' + mw + '" height="' + DOT.h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + mw + 'px;height:' + DOT.h + 'px;"></p>';
       }
-      if (navigator.clipboard && window.ClipboardItem) {
-        navigator.clipboard.write([new ClipboardItem({"image/png": pngP, "text/html": htmlP})]).then(function () {cb(true);}, function () {
-          navigator.clipboard.write([new ClipboardItem({"image/png": pngP})]).then(function () {cb(true);}, download);
-        });
-      } else {download();}
+      return '<p style="margin:0;padding:0;font-size:0;line-height:0;white-space:nowrap;"><span style="display:inline-block;vertical-align:middle;">' + lineSvg(w) + '</span><span style="display:inline-block;vertical-align:middle;">' + DOT_SVG + '</span></p>';
+    }
+    function mobileRows(d) {
+      return items(d).map(function (it) {
+        var icon = '<img src="' + BASE + it[0] + '" width="16" height="16" alt="" border="0" style="border:0;outline:none;width:16px;height:16px;vertical-align:middle;">';
+        if (it[2]) icon = '<a href="' + it[2] + '" style="text-decoration:none;border:0;">' + icon + '</a>';
+        return mPara("hr-t", 22, icon + '&nbsp;&nbsp;&nbsp;' + it[1], 'font-family:' + FONT + ';font-size:' + BODY_PX + 'px;color:' + COLOR + ';');
+      }).join('');
+    }
+    function buildMobile(d, tap, merged) {
+      /* SAME DESIGN AS DESKTOP (logo left, name / title / line on the right, icon rows below), but built as ONE flat
+         table: no nested tables, no cell padding, no colspan tricks. The logo is a rowspan cell (vertically centred,
+         which gives the same 2px offset as desktop) and the icon rows reuse the same 40 | 10 | text columns, so
+         the mobile editor has nothing to rearrange. */
+      TAP = !!tap;
+      var lineW = splitLineW(d);
+      var logo = '<img src="' + BASE + 'logo.png" width="40" height="40" alt="HealthRev Works" border="0" style="display:block;border:0;outline:none;width:40px;height:40px;">';
+      var nameTd = nameCell(d, 16), titleTd = titleCell(d, 15);
+      var divTd = '<td valign="top" align="left" height="' + DOT.h + '" style="padding:0;font-size:0;line-height:0;height:' + DOT.h + 'px;">' + mobileDivider(lineW, merged) + '</td>';
+      var rows =
+        '<tr><td rowspan="5" valign="middle" align="left" width="40" style="width:40px;padding:0;">' + PIMG(logo) + '</td>' +
+        '<td rowspan="5" width="10" style="width:10px;min-width:10px;padding:0;font-size:0;line-height:0;">&nbsp;</td>' + nameTd + '</tr>' +
+        gap(2, 1) + '<tr>' + titleTd + '</tr>' + gap(5, 1) + '<tr>' + divTd + '</tr>' +
+        gap(5) + rowsHtml(d, 4);
+      return GMAIL_CSS + DARK_CSS + '<u></u><table id="body" role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;background:transparent;font-family:' + FONT + ';font-size:11px;color:#231F20;-webkit-text-size-adjust:100%;text-size-adjust:100%;">' + rows + '</table>';
+    }
+
+
+    /* ---- MOBILE, TEXT ONLY (per Afshin's feedback) ----
+       No logo, no icons, no tables. Just stacked text lines plus the gradient line (with or without the dot).
+       Fewest moving parts, so it renders the same in every mobile mail app. */
+    function mTextDivider(w, merged, withDot) {
+      var total = w + DOT.w;                      // same overall length for both variants
+      if (merged) {                               // copy time: ONE hosted png (divider-N.png = line + dot, line-N.png = line only)
+        var f = (withDot ? 'divider-' : 'line-') + total + '.png', h = withDot ? DOT.h : 1;
+        return '<p style="margin:0;padding:0;font-size:0;line-height:0;"><img src="' + BASE + f + '" width="' + total + '" height="' + h + '" alt="" border="0" style="display:block;border:0;outline:none;width:' + total + 'px;height:' + h + 'px;"></p>';
+      }
+      return '<p style="margin:0;padding:0;font-size:0;line-height:0;white-space:nowrap;"><span style="display:inline-block;vertical-align:middle;">' + (withDot ? lineSvg(w) + '</span><span style="display:inline-block;vertical-align:middle;">' + DOT_SVG : lineSvg(total)) + '</span></p>';
+    }
+    var M_LABEL = {"phone.png": "Phone:", "mobile.png": "Mobile:", "web.png": "Web:"};
+    function buildMobileText(d, tap, merged, withDot) {
+      TAP = !!tap;
+      var w = splitLineW(d), body =
+        mPara("hr-t", 18, '<font face="' + HFONT + '" color="' + NAME_COLOR + '"><b>' + esc(d.name) + '</b></font>', 'font-family:' + HFONT + ';font-size:' + NAME_PX + 'px;font-weight:bold;color:' + NAME_COLOR + ';') +
+        mPara("hr-sub", 17, '<font face="' + FONT + '" color="' + TITLE_COLOR + '">' + esc(d.titleFull) + '</font>', 'font-family:' + FONT + ';font-size:' + BODY_PX + 'px;color:' + TITLE_COLOR + ';') +
+        mSpace(6) + mTextDivider(w, merged, withDot) + mSpace(6) +
+        items(d).map(function (it) {
+          return mPara("hr-t", 18, '<span class="hr-sub" style="color:' + TITLE_COLOR + ';"><font color="' + TITLE_COLOR + '">' + M_LABEL[it[0]] + '</font></span>&nbsp;' + it[1], 'font-family:' + FONT + ';font-size:' + BODY_PX + 'px;color:' + COLOR + ';');
+        }).join('');
+      return GMAIL_CSS + DARK_CSS + '<u></u><div id="body" style="font-family:' + FONT + ';font-size:' + BODY_PX + 'px;color:#231F20;-webkit-text-size-adjust:100%;text-size-adjust:100%;">' + body + '</div>';
+    }
+
+    /* ---- copy time: merge the divider line and the dot into ONE png ----
+       The preview shows the line and the dot as two images. When Copy signature is clicked, both are drawn onto one canvas
+       (at 4x, so it stays sharp) and the signature is copied with that single png in place of the two parts. */
+    var MERGE_SCALE = 4;
+    function loadSvg(svg) {
+      return new Promise(function (res, rej) {
+        var im = new Image();
+        im.onload = function () {res(im);}; im.onerror = function () {rej(new Error("svg"));};
+        im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      });
+    }
+    var mergedCache = {};
+    function mergedDivider(lineW) {
+      if (mergedCache[lineW]) return mergedCache[lineW];
+      var p = Promise.all([loadSvg(lineSvg(lineW)), loadSvg(DOT_SVG)]).then(function (r) {
+        var S = MERGE_SCALE, W = lineW + DOT.w, H = DOT.h, cv = document.createElement("canvas");
+        cv.width = W * S; cv.height = H * S;
+        var g = cv.getContext("2d"); g.scale(S, S);
+        g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+        g.drawImage(r[0], 0, (H - SPLIT_LINE.h) / 2, lineW, SPLIT_LINE.h);   // line, centred on the dot
+        g.drawImage(r[1], lineW, 0, DOT.w, DOT.h);                           // dot at the right end
+        return cv.toDataURL("image/png");
+      });
+      p.catch(function () {delete mergedCache[lineW];});
+      return (mergedCache[lineW] = p);
     }
 
     /* ---- preview ---- */
-    var current = {}, sigHtml = "", sigHtml2 = "", sigHtml3 = "", sigHtml4 = "";
+    var current = {}, sigHtml4 = "", sigHtml5 = "", sigHtml6 = "", sigHtml7 = "", sigHtml8 = "", sigHtml9 = "";
     function readData() {
       var d = {};
       ids.forEach(function (i) {d[i] = el[i].value.trim();});
@@ -581,14 +598,20 @@
     }
     function render() {
       current = readData();
-      sigHtml = build(current, false, false); sigHtml2 = build(current, true, false);
-      var pc = pickedColors();
-      sigHtml3 = build(current, false, true, pc); sigHtml4 = build(current, true, true, pc);
+      sigHtml4 = build(current, true);
+      sigHtml5 = build(current, false);
+      sigHtml6 = buildMobileText(current, true, null, true);
+      sigHtml7 = buildMobileText(current, false, null, true);
+      sigHtml8 = buildMobileText(current, true, null, false);
+      sigHtml9 = buildMobileText(current, false, null, false);
+      mergedDivider(splitLineW(current)).catch(function () { });   // get the merged png ready before Copy is clicked
       saveDetails();
-      document.querySelector(".sig").innerHTML = sigHtml.split(DARK_CSS).join("");
-      document.querySelector(".sig2").innerHTML = sigHtml2.split(DARK_CSS).join("");
-      document.querySelector(".sig3").innerHTML = sigHtml3.split(DARK_CSS).join("");
       document.querySelector(".sig4").innerHTML = sigHtml4.split(DARK_CSS).join("");
+      document.querySelector(".sig5").innerHTML = sigHtml5.split(DARK_CSS).join("");
+      document.querySelector(".sig6").innerHTML = sigHtml6.split(DARK_CSS).join("");
+      document.querySelector(".sig7").innerHTML = sigHtml7.split(DARK_CSS).join("");
+      document.querySelector(".sig8").innerHTML = sigHtml8.split(DARK_CSS).join("");
+      document.querySelector(".sig9").innerHTML = sigHtml9.split(DARK_CSS).join("");
     }
     /* ---- remember what the user typed (this browser only) ---- */
     var STORE_KEY = "hrw-signature-details";
@@ -686,7 +709,9 @@
     }
     FIELD_ORDER.forEach(function (k) {el[k].addEventListener("input", function () {setError(k, "");});});
     /* Mobile is only validated when Copy is clicked (validateAll), never while typing. */
-    function wireCopy(copyBtn, getHtml, card) {copyBtn.addEventListener("click", function () {
+    function bindCopy(btnId, wrapId, builder) {
+    document.getElementById(btnId).addEventListener("click", function () {
+      var copyBtn = this, card = document.getElementById(wrapId);
       var first = validateAll();
       if (first) {
         clearCopied();
@@ -695,41 +720,25 @@
         showToast("Please fill in the required fields to copy.", true, 4000);
         return;
       }
-      copyHtml(LEAD_BREAK + getHtml(), "\n" + plainText(current), function (ok) {
-        if (!ok) {showToast("Copy failed. Select the preview and press Ctrl+C.", true, 4000); return;}
-        showToast("Copied! Paste into Outlook Signatures.", false, 2500);
-        clearCopied();
-        copyBtn.textContent = "Copied \u2713"; copyBtn.classList.add("done"); card.classList.add("flash");
-        window._c = setTimeout(clearCopied, 2000);
-      });
-    });}
-    wireCopy(document.getElementById("copy1"), function () {return sigHtml;}, document.getElementById("wrap1"));
-    wireCopy(document.getElementById("copy2"), function () {return sigHtml2;}, document.getElementById("wrap2"));
-    function wirePng(copyBtn, card) {copyBtn.addEventListener("click", function () {
-      var first = validateAll();
-      if (first) {
-        clearCopied();
-        el[first].focus({preventScroll: true});
-        el[first].scrollIntoView({behavior: "smooth", block: "center"});
-        showToast("Please fill in the required fields to copy.", true, 4000);
-        return;
-      }
-      copyPng(current, pickedColors(), function (ok) {
-        if (!ok) {showToast("Could not create the image. Please try again.", true, 4000); return;}
-        showToast(ok === "download" ? "Clipboard blocked: PNG downloaded instead." : "Copied as image! Paste into Outlook Signatures.", false, 2800);
-        clearCopied();
-        copyBtn.textContent = "Copied \u2713"; copyBtn.classList.add("done"); card.classList.add("flash");
-        window._c = setTimeout(clearCopied, 2000);
-      });
-    });}
-    wireCopy(document.getElementById("copy3Code"), function () {return sigHtml3;}, document.getElementById("wrap3"));
-    wireCopy(document.getElementById("copy4Code"), function () {return sigHtml4;}, document.getElementById("wrap4"));
-    wirePng(document.getElementById("copy3"), document.getElementById("wrap3"));
-    wirePng(document.getElementById("copy4"), document.getElementById("wrap4"));
-    Object.keys(cEl).forEach(function (k) {cEl[k].addEventListener("input", function () {
-      try {localStorage.setItem(COLOR_KEY, JSON.stringify(pickedColors()));} catch (e) { }
-      render();
-    });});
+      mergedDivider(splitLineW(current)).then(function (url) {return builder(current, url);}, function () {return null;})
+        .then(function (html) {
+          if (!html) {showToast("Could not create the divider image. Please try again.", true, 4000); return;}
+          copyHtml(LEAD_BREAK + html, "\n" + plainText(current), function (ok) {
+            if (!ok) {showToast("Copy failed. Select the preview and press Ctrl+C.", true, 4000); return;}
+            showToast("Copied! Paste into Outlook Signatures.", false, 2500);
+            clearCopied();
+            copyBtn.textContent = "Copied \u2713"; copyBtn.classList.add("done"); card.classList.add("flash");
+            window._c = setTimeout(clearCopied, 2000);
+          });
+        });
+    });
+    }
+    bindCopy("copy4", "wrap4", function (d, u) {return build(d, true, u);});
+    bindCopy("copy5", "wrap5", function (d, u) {return build(d, false, u);});
+    bindCopy("copy6", "wrap6", function (d, u) {return buildMobileText(d, true, u, true);});
+    bindCopy("copy7", "wrap7", function (d, u) {return buildMobileText(d, false, u, true);});
+    bindCopy("copy8", "wrap8", function (d, u) {return buildMobileText(d, true, u, false);});
+    bindCopy("copy9", "wrap9", function (d, u) {return buildMobileText(d, false, u, false);});
     var howtoBtn = document.getElementById("howtoToggle"), howtoBody = document.getElementById("howtoBody");
     howtoBtn.addEventListener("click", function () {
       var open = howtoBtn.getAttribute("aria-expanded") === "true";
@@ -740,8 +749,7 @@
       ids.forEach(function (i) {el[i].value = "";});
       el.phone.value = MAIN_PHONE;
       FIELD_ORDER.forEach(function (k) {setError(k, "");});
-      Object.keys(cEl).forEach(function (k) {cEl[k].value = DEFAULT_COLORS[k];});
-      try {localStorage.removeItem(STORE_KEY); localStorage.removeItem(COLOR_KEY);} catch (e) { }
+      try {localStorage.removeItem(STORE_KEY);} catch (e) { }
       clearCopied(); render(); el.name.focus();
     });
   </script>
