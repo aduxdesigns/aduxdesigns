@@ -31,6 +31,10 @@
     .topbar-in { max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .logo { height: 32px; width: auto; display: block; flex: none; }
     .topbar-title { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+    .topbar-title { display: inline-flex; align-items: center; gap: 8px; }
+    .live-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #68C184; box-shadow: 0 0 0 0 rgba(104, 193, 132, .55); animation: livePulse 2s ease-out infinite; }
+    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(104, 193, 132, .55); } 70% { box-shadow: 0 0 0 7px rgba(104, 193, 132, 0); } 100% { box-shadow: 0 0 0 0 rgba(104, 193, 132, 0); } }
+    @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
     @media (max-width: 860px) { .topbar-in { height: 56px; padding: 0 16px; } .logo { height: 28px; } }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: var(--font-ui); color: var(--text-body); background: var(--page-bg); }
@@ -166,7 +170,7 @@
 <path d="M29.0805 64.2669C28.8441 63.1019 27.7083 62.3471 26.5391 62.5824C25.37 62.8177 24.6193 63.9546 24.8547 65.1238C25.0911 66.2888 26.2269 67.0436 27.396 66.8082C28.5652 66.5729 29.3158 65.436 29.0805 64.2669Z" fill="#68C184"/>
 <path d="M32.0141 68.7436C30.6089 69.8435 30.3614 71.8742 31.4612 73.2795C32.5611 74.6847 34.5919 74.9323 35.9971 73.8324C37.4023 72.7325 37.6499 70.7017 36.55 69.2965C35.4502 67.8913 33.4194 67.6437 32.0141 68.7436Z" fill="#68C184"/>
 <path d="M41.6375 72.9131C40.0913 74.7215 40.3039 77.441 42.1123 78.9872C43.9208 80.5334 46.6402 80.3208 48.1864 78.5123C49.7326 76.7039 49.52 73.9845 47.7116 72.4383C45.9031 70.8921 43.1837 71.1047 41.6375 72.9131Z" fill="#68C184"/>
-</svg><span class="topbar-title">Email Signature Configuration</span></div></header>
+</svg><span class="topbar-title">Email Signature Configuration<span class="live-dot" role="img" aria-label="Page is live" title="Live"></span></span></div></header>
   <div class="app">
       <div class="card pad a-form" style="overflow:visible">
         <h1>Your Details</h1>
